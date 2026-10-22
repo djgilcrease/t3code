@@ -627,6 +627,7 @@ export function NewTaskFlowProvider(
       selectedProject,
       groupingSettings,
     );
+    if (!match) return false;
     const draftKey = match
       ? carryDraftContentTo(match, {
           // A name or title match may be another repository, which must not receive the PR checkout.
@@ -643,7 +644,7 @@ export function NewTaskFlowProvider(
       match && draftKey !== null
         ? newWorktreeBase(getComposerDraftSnapshot(draftKey).workspaceSelection)
         : null;
-    if (!match || draftKey === null || base === null || match.workspaceRoot === "") return;
+    if (draftKey === null || base === null || match.workspaceRoot === "") return true;
     // A base the destination lacks falls back to its default branch.
     void readRefExists(appAtomRegistry, vcsEnvironment.readRefs, {
       environmentId: match.environmentId,
@@ -663,6 +664,7 @@ export function NewTaskFlowProvider(
         workspaceSelection: { ...workspaceSelection, branch: null },
       });
     });
+    return true;
   };
 
   const openScratch = useAtomCommand(projectEnvironment.openScratch, { reportFailure: false });
