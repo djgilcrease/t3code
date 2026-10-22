@@ -305,6 +305,7 @@ function useSettingsIndexSections(): SettingsListSection[] {
     },
     {
       rows: [
+        serverPage("SettingsPlugins", "server.rack", gt`Plugins`),
         {
           ...serverPage("SettingsEnvironmentMaintenance", "arrow.clockwise", gt`Maintenance`),
           terms:

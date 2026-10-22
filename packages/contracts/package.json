@@ -94,6 +94,7 @@
     "./worktreeSetup": "./src/worktreeSetup.ts"
   },
   "dependencies": {
+    "@t3tools/plugin-sdk": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
