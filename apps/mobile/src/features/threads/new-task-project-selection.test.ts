@@ -116,6 +116,43 @@ describe("resolveEnvironmentProjectMatch", () => {
     expect(resolveEnvironmentProjectMatch(target, selected)).toBe(target[1]);
     expect(isSameRepository(target[1]!, selected)).toBe(true);
   });
+
+  it("requires explicit identity for non-Git copies and respects separate mode", () => {
+    const groupingIdentity = "39c61a1b-8a64-43a6-9da5-65c15da93d52";
+    const selected = { ...makeProject("sdk", "mac"), groupingIdentity };
+    const unrelated = makeProject("sdk", "server");
+    const target = { ...makeProject("copy", "server"), groupingIdentity };
+    expect(resolveEnvironmentProjectMatch([unrelated], selected)).toBeNull();
+    expect(resolveEnvironmentProjectMatch([unrelated, target], selected)).toBe(target);
+    expect(isSameRepository(target, selected)).toBe(false);
+    expect(
+      resolveEnvironmentProjectMatch([target], selected, {
+        sidebarProjectGroupingMode: "separate",
+        sidebarProjectGroupingOverrides: {},
+      }),
+    ).toBeNull();
+    expect(
+      resolveEnvironmentProjectMatch([unrelated], { ...selected, groupingIdentity: null }),
+    ).toBeNull();
+  });
+  it("does not switch to unrelated repositories or first-project fallbacks", () => {
+    const selected = makeProject("sdk", "mac", { repositoryKey: "github.com/g/sdk" });
+    const fork = makeProject("sdk", "server", { repositoryKey: "github.com/other/sdk" });
+    expect(resolveEnvironmentProjectMatch([fork], selected)).toBeNull();
+    expect(isSameRepository(fork, selected)).toBe(false);
+    expect(resolveEnvironmentProjectMatch([], selected)).toBeNull();
+  });
+});
+
+describe("workspaceFolderName", () => {
+  it("gives volume roots and empty placeholders no folder name", () => {
+    for (const root of ["", "/", "\\", "C:", "C:\\", "c:/"]) {
+      expect(workspaceFolderName(root)).toBeNull();
+    }
+    expect(workspaceFolderName("C:\\Users\\me\\t3code\\")).toBe("t3code");
+    expect(workspaceFolderName("\\\\server\\share")).toBe("share");
+    expect(workspaceFolderName("/home/me/t3code//")).toBe("t3code");
+  });
 });
 
 describe("resolveDraftProjectSelection", () => {
