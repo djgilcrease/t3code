@@ -36,6 +36,7 @@ describe("V2 preview upgrade", () => {
         yield* runMigrations(),
         migrationManifest.filter(([id]) => id >= 53 && id !== 55),
       );
+        [185, "ProjectGroupingIdentity"],
       assert.deepStrictEqual(yield* runMigrations(), []);
       assert.deepStrictEqual(yield* sql`SELECT * FROM orchestration_v2_legacy_imports`, imports);
       const history = yield* sql<{ readonly migration_id: number; readonly name: string }>`
