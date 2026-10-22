@@ -7,6 +7,7 @@ import {
   type ModelSelection,
   type ProjectIconOverride,
   ProjectId,
+  ProjectGroupingIdentity,
   type ProjectScript,
   type ProjectTrackedFolder,
   SCRIPT_RUN_COMMAND_PATTERN,
@@ -27,6 +28,7 @@ export interface ProjectCreateCommand {
   readonly title: string;
   readonly workspaceRoot: string;
   readonly defaultModelSelection?: ModelSelection | null;
+  readonly groupingIdentity?: string | null;
   readonly scripts?: ReadonlyArray<ProjectScript>;
   readonly trackedFolders?: ReadonlyArray<ProjectTrackedFolder>;
 }
@@ -42,6 +44,7 @@ export interface ProjectMetaUpdateCommand {
   readonly autoPull?: boolean;
   readonly faviconPath?: string | null;
   readonly projectIcon?: ProjectIconOverride | null;
+  readonly groupingIdentity?: string | null;
   readonly scripts?: ReadonlyArray<ProjectScript>;
   readonly trackedFolders?: ReadonlyArray<ProjectTrackedFolder>;
   readonly pinned?: boolean;
@@ -110,6 +113,7 @@ export interface ProjectCommandState {
   readonly workspaceOwner: ProjectRow | undefined;
 }
 
+const isProjectGroupingIdentity = Schema.is(ProjectGroupingIdentity);
 const isScriptRunCommand = Schema.is(SCRIPT_RUN_COMMAND_PATTERN);
 
 /** Read state and commit the planned event under the project lock. */
@@ -151,6 +155,13 @@ export function planProjectCommand(input: {
     }
     return undefined;
   };
+  if (
+    command.type !== "project.delete" &&
+    command.groupingIdentity != null &&
+    !isProjectGroupingIdentity(command.groupingIdentity)
+  ) {
+    return invariant("Project grouping identity must be a lowercase UUID v4.");
+  }
   const occurredAt = DateTime.formatIso(input.now);
   const base = {
     eventId: input.eventId,
@@ -182,6 +193,7 @@ export function planProjectCommand(input: {
           title: command.title,
           workspaceRoot: command.workspaceRoot,
           defaultModelSelection: command.defaultModelSelection ?? null,
+          groupingIdentity: command.groupingIdentity ?? null,
           faviconPath: null,
           projectIcon: null,
           scripts: command.scripts ?? [],
@@ -220,6 +232,9 @@ export function planProjectCommand(input: {
         type: "project.meta-updated",
         payload: {
           projectId: command.projectId,
+          ...(command.groupingIdentity === undefined
+            ? {}
+            : { groupingIdentity: command.groupingIdentity }),
           ...(command.title === undefined ? {} : { title: command.title }),
           ...(command.workspaceRoot === undefined ? {} : { workspaceRoot: command.workspaceRoot }),
           ...(command.defaultModelSelection === undefined
