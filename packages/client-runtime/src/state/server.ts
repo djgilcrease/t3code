@@ -1463,6 +1463,11 @@ export function createServerEnvironmentAtoms<R, E>(
       );
     }),
   });
+  const pluginChanges = createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+    label: "environment-data:server:plugin-changes",
+    tag: WS_METHODS.pluginsSubscribe,
+    idleTtlMs: 0,
+  });
 
   // Read when an item's view opens: the live list holds only the newest runs of every subject.
   const workflowRunsAbout = createEnvironmentRpcQueryAtomFamily(runtime, {
@@ -1730,9 +1735,29 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
     }),
+    pluginCatalog: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:plugins",
+      tag: WS_METHODS.pluginsList,
+      refreshTrigger: ({ environmentId }) => pluginChanges({ environmentId, input: {} }),
+    }),
+    pluginView: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:plugin-view",
+      tag: WS_METHODS.pluginsReadView,
+      refreshTrigger: ({ environmentId }) => pluginChanges({ environmentId, input: {} }),
+    }),
+    executePluginCommand: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:plugin-command",
+      tag: WS_METHODS.pluginsExecute,
+    }),
+    managePlugins: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:manage-plugins",
+      tag: WS_METHODS.pluginsManage,
+      concurrency: { mode: "singleFlight", key: ({ environmentId }) => environmentId },
+    }),
     homeWidgetsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,
+
     }),
     // A cold transcript scan is measured in seconds, so persist settled daily summaries
     // locally and keep results warm across window switches and revisits. Automatic reads
