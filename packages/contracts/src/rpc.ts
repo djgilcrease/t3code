@@ -2854,7 +2854,15 @@ export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthori
   { error: EnvironmentAuthorizationError },
 ) {}
 
-export const WsRpcGroup = RpcGroup.make(
+export const PluginsWsRpcGroup = RpcGroup.make(
+  WsPluginsListRpc,
+  WsPluginsReadViewRpc,
+  WsPluginsExecuteRpc,
+  WsPluginsSubscribeRpc,
+  WsPluginsManageRpc,
+).middleware(RpcScopeAuthorization);
+
+export const BuiltinWsRpcGroup = RpcGroup.make(
   WsIssuesListRpc,
   WsIssuesSummariesRpc,
   WsIssuesDetailRpc,
@@ -2872,11 +2880,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsIssueTrackersBindProjectRpc,
   WsGuestShareCreateRpc,
   WsGuestShareListRpc,
-  WsPluginsListRpc,
-  WsPluginsReadViewRpc,
-  WsPluginsExecuteRpc,
-  WsPluginsSubscribeRpc,
-  WsPluginsManageRpc,
   WsServerProbeRpc,
   WsServerGetConfigRpc,
   WsServerRefreshProvidersRpc,
@@ -3146,3 +3149,5 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
 ).middleware(RpcScopeAuthorization);
+
+export const WsRpcGroup = BuiltinWsRpcGroup.merge(PluginsWsRpcGroup);
