@@ -1,4 +1,5 @@
 import { useEnvironmentSymbol } from "../../state/environmentSymbol";
+import { PluginPanels } from "../plugins/PluginPanels";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
@@ -390,12 +391,17 @@ function UsageScreen(props: {
               {accessPrompts.length > 0 ? (
                 <UsageAccessCard prompts={accessPrompts} />
               ) : showingLimits ? (
+                <>
+                  {selectedEnvironments.map((environment) => (
+                    <PluginPanels key={environment.environmentId} environmentId={environment.environmentId} location="usage" />
+                  ))}
                 <UsageLimitsSection
                   now={limits.now}
                   failedLabels={limits.failedLabels}
                   selectedEnvironmentIds={selectedEnvironmentIds}
                   wide={wide}
                 />
+                </>
               ) : (
                 <>
                   {wide ? null : (
