@@ -11,7 +11,7 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { repositoryGroupingKeyOf } from "@t3tools/contracts/environment";
 import type { ServerConfig } from "@t3tools/contracts/server";
-import { fileBasename, foldLatinDiacritics } from "@t3tools/shared/path";
+import { foldLatinDiacritics } from "@t3tools/shared/path";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import type { HomeProjectScope } from "../home/homeThreadList";
@@ -111,11 +111,6 @@ export function resolveNewTaskScratchOption(input: {
   return environment ? { environmentId: environment.environmentId, ready: ready.length > 0 } : null;
 }
 
-/** A workspace root's folder name on any host OS. Empty placeholder roots and drive roots have none. */
-export function workspaceFolderName(workspaceRoot: string): string | null {
-  return /^(?:[a-zA-Z]:)?[/\\]*$/.test(workspaceRoot) ? null : fileBasename(workspaceRoot);
-}
-
 export function resolveEnvironmentProjectMatch(
   projectsOnTarget: ReadonlyArray<EnvironmentProject>,
   selectedProject: EnvironmentProject | null,
@@ -147,24 +142,6 @@ export function isSameRepository(
   );
 }
 
-export function resolveNewTaskEnvironmentProject(input: {
-  readonly environmentId: EnvironmentId;
-  readonly projects: ReadonlyArray<EnvironmentProject>;
-  readonly selectedProject: EnvironmentProject | null;
-  readonly pendingProject: EnvironmentProject | null;
-  readonly settings: ProjectGroupingSettings;
-}): EnvironmentProject | null {
-  return (
-    resolveEnvironmentProjectMatch(
-      input.projects.filter((project) => project.environmentId === input.environmentId),
-      input.selectedProject,
-      input.settings,
-      input.projects,
-    ) ?? (input.pendingProject?.environmentId === input.environmentId ? input.pendingProject : null)
-  );
-}
-
-/** Keep a queued task's host available even before its project shell loads. */
 export function resolveNewTaskEnvironments(input: {
   readonly projects: ReadonlyArray<EnvironmentProject>;
   readonly selectedProject: EnvironmentProject | null;
@@ -172,7 +149,6 @@ export function resolveNewTaskEnvironments(input: {
   readonly savedConnectionsById: Readonly<
     Record<string, { readonly environmentLabel: string } | undefined>
   >;
-  readonly pendingTaskEnvironmentId: EnvironmentId | null;
 }): Array<{ readonly environmentId: EnvironmentId; readonly environmentLabel: string }> {
   const matchingProjects = input.selectedProject
     ? (resolveProjectGroup(input.selectedProject, input.projects, input.settings)?.members.map(
@@ -180,9 +156,6 @@ export function resolveNewTaskEnvironments(input: {
       ) ?? [])
     : input.projects;
   const candidates = matchingProjects.map((project) => project.environmentId);
-  if (input.pendingTaskEnvironmentId !== null) {
-    candidates.unshift(input.pendingTaskEnvironmentId);
-  }
   return [...new Set(candidates)].flatMap((environmentId) => {
     const environment = input.savedConnectionsById[environmentId];
     return environment ? [{ environmentId, environmentLabel: environment.environmentLabel }] : [];
