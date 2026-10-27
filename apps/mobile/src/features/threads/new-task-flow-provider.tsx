@@ -626,22 +626,20 @@ export function NewTaskFlowProvider(
       projects.filter((project) => project.environmentId === environmentId),
       selectedProject,
       groupingSettings,
+      projects,
     );
     if (!match) return false;
-    const draftKey = match
-      ? carryDraftContentTo(match, {
-          // A name or title match may be another repository, which must not receive the PR checkout.
-          keepPullRequestWorkspace: isSameRepository(match, selectedProject),
-          keepWorktreeBase: true,
-        })
-      : readFlow().draftKey;
+    const draftKey = carryDraftContentTo(match, {
+      keepPullRequestWorkspace: isSameRepository(match, selectedProject),
+      keepWorktreeBase: true,
+    });
     updateFlow({
       draftKey,
       environmentId,
-      projectKey: match ? scopedProjectKey(match.environmentId, match.id) : null,
+      projectKey: scopedProjectKey(match.environmentId, match.id),
     });
     const base =
-      match && draftKey !== null
+      draftKey !== null
         ? newWorktreeBase(getComposerDraftSnapshot(draftKey).workspaceSelection)
         : null;
     if (draftKey === null || base === null || match.workspaceRoot === "") return true;
@@ -877,9 +875,6 @@ export function NewTaskFlowProvider(
         projectId: selectedProject.id,
         projectTitle: selectedProject.title,
         projectCwd: selectedProject.workspaceRoot,
-        ...(selectedProject.groupingIdentity !== undefined
-          ? { groupingIdentity: selectedProject.groupingIdentity }
-          : {}),
         workspaceMode: mode,
         ...(mode === "worktree" && workspaceSelection?.pullRequestReference
           ? { pullRequestReference: workspaceSelection.pullRequestReference }
@@ -921,7 +916,6 @@ export function NewTaskFlowProvider(
       selectedProject,
       settings: groupingSettings,
       savedConnectionsById,
-      pendingTaskEnvironmentId: editingPendingTask?.environmentId ?? null,
     });
   })();
 
