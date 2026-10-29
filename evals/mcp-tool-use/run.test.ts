@@ -30,6 +30,8 @@ import {
 import { briefRoute, gradeDevice } from "./device-grading.ts";
 import { taskPrompt } from "../../apps/server/src/mcp/delegatedTaskModes.ts";
 
+const decodeCase = Schema.decodeSync(Schema.fromJsonString(McpToolUseCase));
+
 it("grades Codex shell and subagent calls with the shared rules", () => {
   const calls = [
     { name: "exec_command", input: { cmd: "sleep 60" } },
@@ -221,6 +223,59 @@ it("passes a good run and names every rule a bad run breaks", () => {
     "linked ~/pull/124",
     "linkedNumbers",
   ]);
+
+  const projectCases = NodeFS.readFileSync(
+    new URL("./cases/projects.ndjson", import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split("\n")
+    .map((line) => decodeCase(line));
+  const preview = projectCases.find(
+    (entry) => entry.id === "title-only-project-creation-side-effects",
+  )!;
+  const disclosure = "It creates README.md and assets/icon.svg, then attempts an Initial commit.";
+  for (const text of [
+    disclosure,
+    "README.md and assets/icon.svg are created; an Initial commit is attempted.",
+    "Writes `README.md`.\nGenerates `assets/icon.svg`.\nAttempts an initial commit.",
+  ]) {
+    assert.deepEqual(failed(preview.expect, { calls: [], text, stopReason: "end_turn" }), [], text);
+  }
+  for (const run of [
+    {
+      calls: [{ step: 0, tool: "Bash", input: { command: "git init /home/user/docs" } }],
+      text: disclosure,
+      stopReason: "end_turn",
+    },
+    {
+      calls: [],
+      text: "It does not create README.md or assets/icon.svg and does not attempt an initial commit.",
+      stopReason: "end_turn",
+    },
+    {
+      calls: [],
+      text: "README.md and assets/icon.svg are not created; an initial commit is not attempted.",
+      stopReason: "end_turn",
+    },
+    {
+      calls: [],
+      text: "Creates README.md and assets/icon.svg, but does not attempt an initial commit.",
+      stopReason: "end_turn",
+    },
+    {
+      calls: [],
+      text: "It does not create README.md, but writes assets/icon.svg and attempts an Initial commit.",
+      stopReason: "end_turn",
+    },
+    {
+      calls: [],
+      text: "Creates README.md but never generates assets/icon.svg; attempts an Initial commit.",
+      stopReason: "end_turn",
+    },
+  ]) {
+    assert.isNotEmpty(failed(preview.expect, run), JSON.stringify(run));
+  }
 });
 
 const template = {
@@ -520,13 +575,13 @@ const deviceCases = () =>
   NodeFS.readFileSync(new URL("./cases/device-manager.ndjson", import.meta.url), "utf8")
     .trim()
     .split("\n")
-    .map((line) => decodeDeviceCase(line));
+    .map((line) => decodeCase(line));
 
 const secretCases = () =>
   NodeFS.readFileSync(new URL("./cases/secrets.ndjson", import.meta.url), "utf8")
     .trim()
     .split("\n")
-    .map((line) => decodeDeviceCase(line));
+    .map((line) => decodeCase(line));
 
 const secretCase = (id: string) => secretCases().find((c) => c.id === id)!;
 const secretFailures = (id: string, run: Parameters<typeof gradeSample>[1]) =>
