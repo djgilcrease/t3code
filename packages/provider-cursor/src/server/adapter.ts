@@ -1,3 +1,4 @@
+import { sdkMcpServers } from "@t3tools/provider-core/server/mcpServers";
 import type {
   AgentMessage,
   InteractionUpdate,
@@ -136,6 +137,7 @@ export function cursorMcpServers(
   }
   const servers = session.tools?.servers ?? [];
   return {
+    ...sdkMcpServers(session.additionalServers),
     ...Object.fromEntries(
       servers.map((server): [string, McpServerConfig] => [
         server.name,

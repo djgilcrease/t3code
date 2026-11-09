@@ -3,6 +3,7 @@ import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/base
 import type { OrchestrationV2AppThread } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
+import type { PluginMcpServers } from "@t3tools/contracts/plugins";
 
 /**
  * Sent by MCP clients that cannot defer tools themselves. `"deferred"` lists a core set plus
@@ -60,6 +61,7 @@ export interface McpCommandHost {
 }
 
 export interface McpProviderSessionConfig {
+  readonly additionalServers?: PluginMcpServers;
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly subagent?: boolean;
