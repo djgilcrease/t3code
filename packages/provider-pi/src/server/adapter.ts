@@ -449,6 +449,9 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
       const mcpSession = yield* mcpSessions.read(input.threadId);
       const backgroundCompactionEnabled = input.backgroundCompaction ?? Effect.succeed(false);
       const promptSuggestionsEnabled = input.promptSuggestions ?? Effect.succeed(false);
+      if (Object.keys(mcpSession?.additionalServers ?? {}).length > 0)
+        return yield* protocolError("Pi does not support plugin MCP servers");
+
       const provideCacheFs = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem>) =>
         effect.pipe(
           Effect.provideService(FileSystem.FileSystem, fileSystem),
