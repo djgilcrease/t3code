@@ -1,3 +1,5 @@
+import { acpMcpServers } from "@t3tools/provider-core/server/mcpServers";
+
 import {
   type ChatAttachment,
   type MessageId,
@@ -1360,6 +1362,7 @@ export function acpMcpContext(
   // codex-acp 1.2.0 and pi-acp drop injected HTTP servers, so HTTP is opt-in per flavor.
   return {
     servers: [
+      ...acpMcpServers(session.additionalServers),
       {
         name: "t3-code",
         command: self.command,
@@ -1375,10 +1378,15 @@ export function acpMcpContext(
       },
       ...bridgedUserServers,
     ],
-    acpServers: [{ type: "acp", name: "t3-code", serverId: "t3-code" }, ...bridgedUserServers],
+    acpServers: [
+      ...acpMcpServers(session.additionalServers),
+      { type: "acp", name: "t3-code", serverId: "t3-code" },
+      ...bridgedUserServers,
+    ],
     httpServers:
       mcpOverHttp === true
         ? [
+            ...acpMcpServers(session.additionalServers),
             {
               type: "http",
               name: "t3-code",
