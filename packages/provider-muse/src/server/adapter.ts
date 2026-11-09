@@ -1,4 +1,5 @@
 import { LISTENER_OWNER_ENV, listenerOwner } from "@t3tools/provider-core/server/listenerOwner";
+import { museMcpServers } from "@t3tools/provider-core/server/mcpServers";
 import { MspError, type ProcessExit, type SendUserTurnOptions } from "@muse-code/sdk";
 import type { NodeId, PlanId, RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { MUSE_DEFAULT_MODEL } from "@t3tools/contracts/model";
@@ -1941,6 +1942,7 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
           const config = mcpSession
             ? {
                 mcpServers: {
+                  ...museMcpServers(mcpSession.additionalServers),
                   // Muse's required default fails runs if T3 tools are unreachable; make them optional.
                   "t3-code": {
                     transport: "streamableHttp",
