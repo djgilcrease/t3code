@@ -1810,6 +1810,9 @@ importers:
 
   packages/client-runtime:
     dependencies:
+      '@effect/atom-react':
+        specifier: 4.1.2
+        version: 4.1.2(effect@4.1.2)(react@19.3.0)(scheduler@0.28.0)
       '@pierre/diffs':
         specifier: 1.7.0-beta.4
         version: 1.7.0-beta.4(patch_hash=5eae399aa4f300d5c757e3bb1a3d17bb2425f338aafcd71f21cfe34cb5e63389)(@shikijs/themes@4.6.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1870,6 +1873,9 @@ importers:
       jszip:
         specifier: 3.10.1
         version: 3.10.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
       three:
         specifier: 0.180.0
         version: 0.180.0
@@ -1883,6 +1889,9 @@ importers:
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
       '@types/three':
         specifier: 0.180.0
         version: 0.180.0
