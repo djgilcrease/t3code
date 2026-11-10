@@ -1,5 +1,7 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useMessages, T, useGT, plural, part } from "gt-react-native";
+import { PluginPanels } from "../plugins/PluginPanels";
+
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { AppText as Text, AppTextInput } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
@@ -334,6 +336,14 @@ function ProjectOverviewContent(props: {
 
   return (
     <>
+      {props.members.map((member) => (
+        <PluginPanels
+          key={`${member.environmentId}:${member.id}`}
+          environmentId={member.environmentId}
+          location="project-settings"
+          context={{ projectId: member.id }}
+        />
+      ))}
       <View className="flex-row items-center gap-4 px-2">
         <ProjectFavicon
           environmentId={representative.environmentId}
