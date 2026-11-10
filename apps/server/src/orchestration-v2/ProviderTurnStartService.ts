@@ -1,3 +1,4 @@
+import * as PluginRegistry from "../plugins/PluginRegistry.ts";
 import {
   CommandId,
   RunId,
@@ -2397,7 +2398,7 @@ export const layer: Layer.Layer<
           : `${promptText}\n\n${outputInstructions(run.outputSchema)}`;
       // Added here, not to the stored wake: the snooze can start or end while the wake is queued.
       const wakeSource = providerMessage.notification?.source;
-      const userText =
+      let userText =
         wakeSource?.kind === "monitor" &&
         wakeSource.pullRequest !== undefined &&
         projection.thread.snoozedUntil != null &&
@@ -2505,6 +2506,15 @@ export const layer: Layer.Layer<
             scheduledContext = scheduledResponseContext(answer.text);
           }
         }
+      }
+      const plugins = yield* Effect.serviceOption(PluginRegistry.PluginRegistry);
+      if (!goalCommand && Option.isSome(plugins)) {
+        const reference = yield* plugins.value
+          .taskContext({ projectId: projection.thread.projectId, threadId: projection.thread.id })
+          .pipe(Effect.mapError((cause) => new ProviderTurnStartError({ runId: run.id, cause })));
+        if (reference)
+          userText = `${userText}\n\n<plugin-reference-material>\n${reference}\n</plugin-reference-material>`;
+
       }
       // The provider turn marks cancellation work delivered; restart continuations use their own text or resume natively.
       const noteContinuation = isRestartNoteContinuation(
