@@ -89,6 +89,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ThreadGroupIcon, ThreadGroupTint } from "./ThreadGroupEditSheet";
+import { PluginStatusDots } from "../plugins/PluginThreadRows";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { groupIconFallbacks, sameProjects } from "@t3tools/client-runtime/state/project-grouping";
 import type {
@@ -3034,6 +3035,7 @@ export function threadRowItemNode(
               tintColorClassName={tone.icon}
             />
           ) : null}
+          <PluginStatusDots environmentId={content.environmentId} />
           {/* Icon only needs an icon: a machine of unknown kind shows its name instead. */}
           {token.form === "compact" && content.environmentMachine ? null : (
             <Text className={cn("shrink text-xs", tone.text)} numberOfLines={1}>

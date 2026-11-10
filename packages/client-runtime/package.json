@@ -303,7 +303,8 @@
     "./composer-editor/selection": "./src/composerEditor/selection.ts",
     "./composer-editor/attachment-insertion": "./src/composerEditor/attachmentInsertion.ts",
     "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts",
-    "./plugins": "./src/plugins.ts"
+    "./plugins": "./src/plugins.ts",
+    "./state/plugins": "./src/state/plugins.ts"
   },
   "dependencies": {
     "@pierre/diffs": "catalog:",

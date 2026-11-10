@@ -55,6 +55,7 @@ import {
   useLinkedPullRequestLines,
 } from "../LinkedPullRequestList";
 import { useLinkedPullRequestActions } from "../useLinkedPullRequestActions";
+import { PluginThreadRows } from "../../plugins/PluginThreadRows";
 
 type GitOverviewSheetProps = StaticScreenProps<
   {
@@ -563,6 +564,8 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
           ) : null}
         </ListSection>
       ) : null}
+
+      {repository === undefined ? <PluginThreadRows environmentId={environmentId} threadId={threadId} /> : null}
 
       {currentWorktreePath ? (
         <ListSection title={gt`Worktree`}>
