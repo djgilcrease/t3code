@@ -21,6 +21,7 @@ import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAda
 
 import * as MilestoneHub from "../milestones/MilestoneHub.ts";
 import * as OrchestrationMilestones from "../milestones/OrchestrationMilestones.ts";
+import * as NotificationJournal from "../plugins/NotificationJournal.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import { ServerActivation } from "../serverActivation.ts";
 import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
@@ -41,6 +42,7 @@ const adapter = {
 const layerDatabase = SqlitePersistence.layerMemory;
 const layerTest = Layer.mergeAll(
   layerDatabase,
+  NotificationJournal.layer.pipe(Layer.provide(layerDatabase)),
   ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest), Layer.provide(layerDatabase)),
   EffectOutbox.layer.pipe(Layer.provide(layerDatabase)),
   ProviderReplayHarness.layerWithRegistry(
@@ -99,6 +101,8 @@ it.effect("redeems a guest link once and sends each guest message once, with its
   Effect.gen(function* () {
     const orchestrator = yield* setup;
     const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const notifications = yield* NotificationJournal.NotificationJournal;
+    const baseline = yield* notifications.read({ after: null });
     const redeem = (id: string) =>
       orchestrator.dispatch({
         type: "thread.guest-share.redeem",
@@ -119,6 +123,13 @@ it.effect("redeems a guest link once and sends each guest message once, with its
       text: "Why not keep the old cache?",
     });
     assert.equal((yield* projections.getThreadShell(threadId))?.pendingGuestMessageCount, 1);
+    const alerts = yield* notifications.read({ after: baseline.cursor });
+    assert.deepEqual(
+      alerts.events.map((event) => event.kind),
+      ["guest-request"],
+    );
+    assert.equal(alerts.events[0]?.threadId, threadId);
+    assert.equal(alerts.events[0]?.title, "Review me");
 
     const now = yield* DateTime.now;
     const replacement = orchestrator.dispatch({
