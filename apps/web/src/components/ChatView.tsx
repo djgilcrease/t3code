@@ -4930,6 +4930,7 @@ export default function ChatView(props: ChatViewProps) {
                   offersWorkspaceModes={workspaceModesOffered}
                   envLocked={workspaceLocked}
                   machineLocked={machineLocked}
+                  hasRepository={liveIsGitRepo === true}
                   availableEnvironments={logicalProjectEnvironments}
                   autoEnvironmentLabel={autoEnvironmentLabel}
                   onAutoEnvironment={

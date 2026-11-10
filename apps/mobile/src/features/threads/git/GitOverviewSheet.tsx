@@ -566,7 +566,13 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
         ) : null}
       </ListSection>
 
-      {repository === undefined ? <PluginThreadRows environmentId={environmentId} threadId={threadId} /> : null}
+      {repository === undefined ? (
+      <PluginThreadRows
+        environmentId={environmentId}
+        threadId={threadId}
+        hasRepository={gitStatus.data?.isRepo === true}
+      />
+      ) : null}
 
       {currentWorktreePath ? (
         <ListSection title={gt`Worktree`}>
