@@ -1103,6 +1103,8 @@ export interface ProjectionStoreV2Shape {
   ) => Effect.Effect<Record<ThreadId, string>, ProjectionStoreV2Error>;
   readonly getThreadWorktreePaths: (options?: {
     readonly includeArchived?: boolean;
+    readonly includeDeleted?: boolean;
+    readonly worktreePath?: string;
   }) => Effect.Effect<
     ReadonlyArray<{ readonly threadId: ThreadId; readonly worktreePath: string }>,
     ProjectionStoreV2Error
@@ -14006,9 +14008,11 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         SELECT thread_id,
           CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.worktreePath') END AS worktree_path
         FROM orchestration_v2_projection_threads
-        WHERE deleted_at IS NULL
+        WHERE ${options?.includeDeleted === true ? sql`1 = 1` : sql`deleted_at IS NULL`}
           ${options?.includeArchived === true ? sql`` : sql`AND archived_at IS NULL`}
           AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.worktreePath') END IS NOT NULL
+          ${options?.worktreePath === undefined ? sql`` : sql`AND json_extract(payload_json, '$.worktreePath') = ${options.worktreePath}`}
+
       `.pipe(
         Effect.map((rows) =>
           rows.map((row) => ({

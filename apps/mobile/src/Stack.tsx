@@ -123,6 +123,8 @@ import {
   SettingsAccessRouteScreen,
 } from "./features/settings/access/SettingsAccessRouteScreen";
 import { SettingsPairingLinkRouteScreen } from "./features/settings/access/SettingsPairingLinkRouteScreen";
+import { SettingsPluginPageRouteScreen } from "./features/settings/SettingsPluginPageRouteScreen";
+
 import { SettingsPluginsRouteScreen } from "./features/settings/SettingsPluginsRouteScreen";
 import { SettingsEnvironmentDetailRouteScreen } from "./features/settings/SettingsEnvironmentDetailRouteScreen";
 import {
@@ -377,6 +379,11 @@ const SETTINGS_SCREENS = {
   SettingsProviderModels: createNativeStackScreen({
     screen: SettingsProviderModelsRouteScreen,
     options: settingsPage(),
+  }),
+  SettingsPluginPage: createNativeStackScreen({
+    screen: SettingsPluginPageRouteScreen,
+    linking: "settings/extensions/:environmentId/:pluginId/:viewId",
+    options: settingsPage("Extension"),
   }),
   SettingsPlugins: createNativeStackScreen({
     screen: SettingsPluginsRouteScreen,
