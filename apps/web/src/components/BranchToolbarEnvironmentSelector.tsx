@@ -1,12 +1,16 @@
+import { randomUUID } from "../lib/utils";
 import { ComposerSelectControl } from "./chat/ComposerControl";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { useAtomValue } from "@effect/atom-react";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { pluginCatalogsAtom } from "../state/plugins";
+import { PluginEnvironmentLaunchDialog } from "./plugins/PluginEnvironmentLaunchDialog";
+import type { PluginInput, EnvironmentId } from "@t3tools/contracts";
 import { PlusIcon, ScaleIcon } from "lucide-react";
 import { Fragment, memo, useState } from "react";
 import { T, useGT } from "gt-react";
+import { memo, useState } from "react";
 
 import {
   handleHighlightedPinKeyDown,
@@ -32,6 +36,8 @@ import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 interface BranchToolbarEnvironmentSelectorProps {
   autoEnvironmentLabel?: string | undefined;
   onAutoEnvironment?: (() => void) | undefined;
+  launchContext?: (() => PluginInput) | undefined;
+  onLaunchAccepted?: ((input: PluginInput) => void) | undefined;
   envLocked: boolean;
   environmentId: EnvironmentId;
   availableEnvironments: readonly EnvironmentOption[];
@@ -47,6 +53,8 @@ const environmentValue = (id: EnvironmentId) => `env:${id}`;
 export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvironmentSelector({
   autoEnvironmentLabel,
   onAutoEnvironment,
+  launchContext,
+  onLaunchAccepted,
   envLocked,
   environmentId,
   availableEnvironments,
@@ -56,6 +64,29 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
   const gt = useGT();
   const [open, setOpen] = useState(false);
   const setEnvironmentPinned = useSetEnvironmentPinned();
+  const catalogs = useAtomValue(pluginCatalogsAtom);
+  const launchers =
+    launchContext && !envLocked
+      ? (
+          catalogs.find((row) => row.environmentId === environmentId)?.catalog?.plugins ?? []
+        ).flatMap((plugin) =>
+          plugin.status === "active"
+            ? plugin.views
+                .filter((view) => view.location === "environment-launcher")
+                .map((view) => ({
+                  pluginId: plugin.id,
+                  viewId: view.id,
+                  title: view.title,
+                  value: `plugin:${plugin.id}:${view.id}`,
+                }))
+            : [],
+        )
+      : [];
+  const [launch, setLaunch] = useState<{
+    pluginId: string;
+    viewId: string;
+    context: PluginInput;
+  } | null>(null);
   const composerFloatingLayerProps = useComposerMenuProps();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const shortcutLabel = shortcutLabelForCommand(keybindings, "composer.host");
@@ -69,6 +100,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
     availableEnvironments.find((env) => env.environmentId === environmentId) ?? null;
 
   const environmentItems = [
+    ...launchers.map((item) => ({ value: item.value, label: item.title })),
     ...(onAutoEnvironment
       ? [{ value: AUTO_VALUE, label: autoEnvironmentLabel ?? gt`Auto balance` }]
       : []),
@@ -81,7 +113,10 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
 
   // Match the xs control's height and padding: the composer strip has no min-height,
   // and its glass seam assumes that height even when this label is the only control.
-  if (envLocked || (onEnvironmentChange === undefined && onAddToMachine === undefined)) {
+  if (
+    envLocked ||
+    (onEnvironmentChange === undefined && onAddToMachine === undefined && launchers.length === 0)
+  ) {
     const lockedRow = (
       <span
         className="inline-flex h-7 min-w-0 max-w-full items-center gap-1.5 border border-transparent px-1.75 font-normal text-muted-foreground/70 text-sm sm:h-6 sm:text-xs"
@@ -100,13 +135,20 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
   }
 
   return (
+    <>
     <Select
       modal={false}
       open={open}
       onOpenChange={setOpen}
       value={autoEnvironmentLabel ? AUTO_VALUE : environmentValue(environmentId)}
       onValueChange={(value) => {
-        if (value === ADD_MACHINE_VALUE) {
+          const launcher = launchers.find((item) => item.value === value);
+          if (launcher && launchContext) {
+            setLaunch({
+              ...launcher,
+              context: { ...launchContext(), requestId: randomUUID() },
+            });
+          } else if (value === ADD_MACHINE_VALUE) {
           onAddToMachine?.();
         } else if (value === AUTO_VALUE) {
           onAutoEnvironment?.();
@@ -205,6 +247,12 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
               </Fragment>
             );
           })}
+            {launchers.map((launcher) => (
+              <SelectItem key={launcher.value} value={launcher.value}>
+                <PlusIcon aria-hidden="true" className="size-3" />
+                {launcher.title}
+              </SelectItem>
+            ))}
           {onAddToMachine ? (
             <SelectItem value={ADD_MACHINE_VALUE}>
               <span className={ADD_TO_MACHINE_LABEL_CLASS}>
@@ -216,5 +264,16 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
         </SelectGroup>
       </SelectPopup>
     </Select>
+      {launch && (
+        <PluginEnvironmentLaunchDialog
+          environmentId={environmentId}
+          pluginId={launch.pluginId}
+          viewId={launch.viewId}
+          context={launch.context}
+          onClose={() => setLaunch(null)}
+          {...(onLaunchAccepted ? { onAccepted: onLaunchAccepted } : {})}
+        />
+      )}
+    </>
   );
 });
