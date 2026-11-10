@@ -915,6 +915,10 @@
     "./composer-editor/markdown-math": {
       "types": "./src/composerEditor/markdownMath.ts",
       "default": "./src/composerEditor/markdownMath.ts"
+    },
+    "./notificationRouting": {
+      "types": "./src/notificationRouting.ts",
+      "default": "./src/notificationRouting.ts"
     }
   },
   "scripts": {
