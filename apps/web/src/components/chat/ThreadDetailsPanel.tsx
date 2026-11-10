@@ -1,3 +1,4 @@
+import { PluginPanels } from "../plugins/PluginPanels";
 import type {
   EditorId,
   EnvironmentId,
@@ -331,6 +332,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         return (
           <>
             <div className="group/details-items">
+              <PluginPanels
+                environmentId={props.environmentId}
+                location="thread-associations"
+                context={{ projectId: props.projectId, threadId: props.threadId }}
+              />
               <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
               {show.environment && props.isServerThread ? <PluginThreadItems hasRepository={props.hasRepository} environmentId={props.environmentId} threadId={props.threadId} /> : null}
 
