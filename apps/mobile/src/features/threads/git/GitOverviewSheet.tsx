@@ -1,3 +1,4 @@
+import { PluginPanels } from "../../plugins/PluginPanels";
 import * as Dialog from "../../../components/ui/Dialog";
 import { useOpenPullRequest } from "../../../native/useOpenPullRequest";
 import {
@@ -564,6 +565,13 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
       ) : null}
 
       {repository === undefined ? <PluginThreadRows environmentId={environmentId} threadId={threadId} /> : null}
+      {selectedThreadProject && (
+        <PluginPanels
+          environmentId={environmentId}
+          location="thread-associations"
+          context={{ projectId: selectedThreadProject.id, threadId }}
+        />
+      )}
 
       {currentWorktreePath ? (
         <ListSection title={gt`Worktree`}>

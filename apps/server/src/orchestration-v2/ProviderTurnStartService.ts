@@ -1,5 +1,6 @@
 import { WORKSPACE_MISSING_ERROR_CODE, missingWorkspaceMessage } from "@t3tools/contracts";
 import { classifyCodexManagedError } from "../provider/CodexManagedErrors.ts";
+import * as PluginRegistry from "../plugins/PluginRegistry.ts";
 import { modelSelectionsEqual } from "@t3tools/shared/model";
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
 import { expandAssistantCitationsForProvider } from "@t3tools/shared/assistantCitations";
@@ -1753,10 +1754,18 @@ export const layer: Layer.Layer<
         session.providerSession.capabilities.turns.supportsNativeGoals === true;
       const goalCommand = goalDriver && parseGoalCommand(providerMessage) !== null;
       // Part of the user text, so every way a turn starts carries it, after the user's own words.
-      const userText =
+      let userText =
         run.outputSchema === undefined || goalCommand || isProviderCommand(providerMessage)
           ? messageText
           : `${messageText}\n\n${outputInstructions(run.outputSchema)}`;
+      const plugins = yield* Effect.serviceOption(PluginRegistry.PluginRegistry);
+      if (!goalCommand && Option.isSome(plugins)) {
+        const reference = yield* plugins.value
+          .taskContext({ projectId: projection.thread.projectId, threadId: projection.thread.id })
+          .pipe(Effect.mapError((cause) => new ProviderTurnStartError({ runId: run.id, cause })));
+        if (reference)
+          userText = `${userText}\n\n<plugin-reference-material>\n${reference}\n</plugin-reference-material>`;
+      }
       // The provider turn marks cancellation work delivered; restart continuations use their own text or resume natively.
       const noteContinuation = isRestartNoteContinuation(
         run,
