@@ -27,6 +27,7 @@ import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
 import { ThreadPopoutHost } from "../components/ThreadPopoutHost";
 import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
+import { PluginManagedEnvironments } from "../components/plugins/PluginManagedEnvironments";
 import { PluginActionDialogHost } from "../components/plugins/PluginThreadItems";
 import { ConfirmDialogHost } from "../components/ConfirmDialogHost";
 import { WorktreeLayoutApprovalDialogHost } from "../components/WorktreeLayoutApprovalDialogHost";
@@ -266,6 +267,7 @@ function RootRouteBranch() {
           {appShell}
         </FirstRunGate>
       )}
+      <PluginManagedEnvironments />
       <PluginActionDialogHost />
       {/* Above both shells and the router, so drafts survive navigation, including to /welcome. */}
       <ThemeEditorHost />
