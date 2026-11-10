@@ -1,3 +1,4 @@
+import { clientNoticeInApp, deliverClientNotice, nextClientNoticeId } from "./clientNoticeRouter";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import {
   AlertDialog,
@@ -81,7 +82,16 @@ function getPresented() {
 }
 
 export function alert(...[title, message, buttons, options]: Parameters<typeof Alert.alert>): void {
+  const notice = {
+    id: nextClientNoticeId(),
+    title: title ?? "T3 Code",
+    ...(message ? { description: message } : {}),
+    interactive: true,
+  };
+  deliverClientNotice(notice);
+  if (!clientNoticeInApp(notice)) return;
   submitRequest({ kind: "alert", request: { title, message, buttons, options } });
+
 }
 
 export function choose(title: string, choices: readonly AlertButton[]): void {

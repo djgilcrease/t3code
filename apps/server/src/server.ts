@@ -25,6 +25,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { RepositoryIdentity } from "@t3tools/contracts/environment";
 import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
 import { GitCommandError } from "@t3tools/contracts/git";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { isAgentMcpServerOff } from "@t3tools/shared/agentTools";
 import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -390,6 +391,8 @@ const layerPlugins = PluginManager.layer.pipe(
   Layer.provideMerge(
     PluginRegistry.layer.pipe(
       Layer.provide(PluginModuleLoader.layer),
+      Layer.provide(layerServerSettings),
+      Layer.provide(ProjectStore.layer.pipe(Layer.provide(SqlitePersistence.layerConfig))),
       Layer.provide(ServerEnvironment.layerIdentity),
       Layer.provide(NotificationJournal.layer.pipe(Layer.provide(SqlitePersistence.layerConfig))),
       Layer.provide(ProjectionStoreV2.layer.pipe(Layer.provide(SqlitePersistence.layerConfig))),
@@ -861,6 +864,15 @@ const layerServerRestart = Layer.effect(
 const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   AgentAwarenessRelay.layer,
   ProviderHostPathWatcher.layer.pipe(Layer.provide(layerDesktopTelemetryReceiver)),
+  Layer.effectDiscard(
+    Effect.gen(function* () {
+      const registry = yield* PluginRegistry.PluginRegistry;
+      const notifications = yield* AgentAwarenessRelay.AgentAwarenessRelay;
+      yield* registry.setNotificationDelivery((threadId) =>
+        notifications.publishThread(ThreadId.make(threadId)),
+      );
+    }),
+  ).pipe(Layer.provide(AgentAwarenessRelay.layer)),
   HeldHooksWaker.layer,
   HostTimeZone.layer,
   layerThreadSettlementWorker,
