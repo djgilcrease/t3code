@@ -1845,6 +1845,9 @@ importers:
 
   packages/client-runtime:
     dependencies:
+      '@effect/atom-react':
+        specifier: 4.1.2
+        version: 4.1.2(effect@4.1.2)(react@19.3.0)(scheduler@0.28.0)
       '@pierre/diffs':
         specifier: 1.7.0-beta.4
         version: 1.7.0-beta.4(patch_hash=dce6312bb5f59c8fab7ab754b65e206873158a9ff7c61066e853d0654c3ee080)(@shikijs/themes@4.6.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1956,6 +1959,9 @@ importers:
       lucide:
         specifier: 0.564.0
         version: 0.564.0
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
       three:
         specifier: 0.180.0
         version: 0.180.0
@@ -1969,6 +1975,9 @@ importers:
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
       '@types/three':
         specifier: 0.180.0
         version: 0.180.0

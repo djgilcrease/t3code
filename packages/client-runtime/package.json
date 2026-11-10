@@ -305,7 +305,8 @@
     "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts",
     "./plugins": "./src/plugins.ts",
     "./state/plugins": "./src/state/plugins.ts",
-    "./notificationRouting": "./src/notificationRouting.ts"
+    "./notificationRouting": "./src/notificationRouting.ts",
+    "./plugin-installation": "./src/usePluginInstallation.ts"
   },
   "dependencies": {
     "@pierre/diffs": "catalog:",
@@ -346,7 +347,9 @@
     "jszip": "3.10.1",
     "lucide": "0.564.0",
     "three": "0.180.0",
-    "unbash": "^5.0.0"
+    "unbash": "^5.0.0",
+    "@effect/atom-react": "catalog:",
+    "react": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
@@ -355,6 +358,7 @@
     "remark-gfm": "catalog:",
     "remark-parse": "catalog:",
     "unified": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "@types/react": "catalog:"
   }
 }
