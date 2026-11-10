@@ -2,6 +2,7 @@ import { managedRuntimeModeDenial } from "@t3tools/client-runtime/contract-label
 import type { WorktreeSubmodules } from "@t3tools/contracts/environment";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { PluginPanels } from "../plugins/PluginPanels";
 import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate } from "@tanstack/react-router";
@@ -372,6 +373,18 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
           {modelRow}
           {fallbackRow}
           {workspaceRow}
+          {targets.flatMap((target) =>
+            target.projectId
+              ? [
+                  <PluginPanels
+                    key={`${target.environmentId}:${target.projectId}`}
+                    environmentId={target.environmentId}
+                    location="project-new-thread"
+                    context={{ projectId: target.projectId }}
+                  />,
+                ]
+              : [],
+          )}
         </>
       ) : category === "general" ? (
         <>

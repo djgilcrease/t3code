@@ -2,6 +2,7 @@ import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/base
 import type { EditorId } from "@t3tools/contracts/editor";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import type { ProjectScript } from "@t3tools/contracts/project";
+import { PluginPanels } from "../plugins/PluginPanels";
 
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
@@ -363,6 +364,11 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         return (
           <>
             <div className="group/details-items">
+              <PluginPanels
+                environmentId={props.environmentId}
+                location="thread-associations"
+                context={{ projectId: props.projectId, threadId: props.threadId }}
+              />
               <ThreadDetailsBlocks order={order} blocks={blocks} />
               {show.environment && props.isServerThread ? <PluginThreadItems hasRepository={props.hasRepository} environmentId={props.environmentId} threadId={props.threadId} /> : null}
 
