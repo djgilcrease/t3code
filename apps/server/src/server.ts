@@ -6,6 +6,7 @@ import * as EnvironmentKeys from "./cloud/environmentKeys.ts";
 import * as AssetSigner from "./assets/AssetSigner.ts";
 import * as WorkspacePreviewRevisions from "./assets/WorkspacePreviewRevisions.ts";
 import * as DatabaseStorage from "./persistence/DatabaseStorage.ts";
+import * as WorktreeRemovalService from "./workspace/WorktreeRemovalService.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
 import * as PullRequestSyncReactor from "./orchestration-v2/PullRequestSyncReactor.ts";
 import * as AgentPullRequestEnds from "./orchestration-v2/AgentPullRequestEnds.ts";
@@ -22,6 +23,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { RepositoryIdentity } from "@t3tools/contracts/environment";
 import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
+import { GitCommandError } from "@t3tools/contracts/git";
 import { isAgentMcpServerOff } from "@t3tools/shared/agentTools";
 import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -273,6 +275,7 @@ import * as UsageService from "./usage/UsageService.ts";
 import * as WrappedService from "./wrapped/WrappedService.ts";
 import * as CodexUsageHistory from "./usage/CodexUsageHistory.ts";
 import * as PluginRegistry from "./plugins/PluginRegistry.ts";
+import { WorktreeLifecycle } from "./vcs/WorktreeLifecycle.ts";
 import * as PluginModuleLoader from "./plugins/PluginModuleLoader.ts";
 import * as PluginHttp from "./plugins/http.ts";
 import * as PluginPackages from "./plugins/PluginPackages.ts";
@@ -392,6 +395,34 @@ const layerPlugins = PluginManager.layer.pipe(
   Layer.provide(ServerSecretStore.layer),
 );
 
+const layerPluginGitDriver = GitVcsDriver.layer.pipe(
+  Layer.provide(
+    Layer.effect(
+      WorktreeLifecycle,
+      Effect.gen(function* () {
+        const plugins = yield* PluginRegistry.PluginRegistry;
+        return Effect.fn("WorktreeLifecycle.dispatch")(function (event) {
+          return plugins.lifecycle(event).pipe(
+            Effect.mapError(
+              (cause) =>
+                new GitCommandError({
+                  operation: event.type,
+                  command: "plugin-lifecycle",
+                  cwd: event.repositoryDirectory,
+                  detail:
+                    cause._tag === "PluginLifecycleBlocked"
+                      ? cause.message
+                      : `Plugin ${cause.pluginId} could not complete its worktree handler. Retry after checking the worker and project recipe.`,
+                  cause,
+                }),
+            ),
+          );
+        });
+      }),
+    ).pipe(Layer.provide(layerPlugins)),
+  ),
+);
+
 const layerResourceDiagnostics = Layer.mergeAll(
   HostResources.layer.pipe(Layer.provide(layerNativeTelemetry)),
   layerResourceTelemetry,
@@ -500,7 +531,7 @@ const layerVcsDriverRegistry = VcsDriverRegistry.layer.pipe(Layer.provide(VcsPro
 
 const layerSourceControlProviderRegistry = SourceControlProviderRegistry.layer.pipe(
   Layer.provideMerge(SourceControlBuiltInDrivers.layer),
-  Layer.provideMerge(GitVcsDriver.layer),
+  Layer.provideMerge(layerPluginGitDriver),
   Layer.provideMerge(layerVcsDriverRegistry),
 );
 
@@ -551,14 +582,14 @@ const layerGitManager = GitManager.layer.pipe(
   Layer.provide(layerPullRequestService.pipe(Layer.provide(RuntimeLayer.layerProjectService))),
   Layer.provideMerge(RuntimeLayer.layerProjectSetupScriptRunner),
   Layer.provideMerge(WorktreeSetupTracker.layer),
-  Layer.provideMerge(GitVcsDriver.layer),
+  Layer.provideMerge(layerPluginGitDriver),
   Layer.provideMerge(layerSourceControlProviderRegistry),
   Layer.provideMerge(TextGeneration.layer.pipe(Layer.provide(layerSourceControlProviderRegistry))),
 );
 
 const layerGit = Layer.empty.pipe(
   Layer.provideMerge(layerGitManager),
-  Layer.provideMerge(GitVcsDriver.layer),
+  Layer.provideMerge(layerPluginGitDriver),
 );
 
 const layerGitWorkflow = GitWorkflowService.layer.pipe(
@@ -566,8 +597,14 @@ const layerGitWorkflow = GitWorkflowService.layer.pipe(
   Layer.provideMerge(layerGit),
 );
 
+const layerWorktreeRemoval = WorktreeRemovalService.layer.pipe(
+  Layer.provide(layerGitWorkflow),
+  Layer.provide(layerPlugins),
+  Layer.provide(ProjectionStoreV2.layer),
+);
+
 const layerSourceControlRepositoryService = SourceControlRepositoryService.layer.pipe(
-  Layer.provideMerge(GitVcsDriver.layer),
+  Layer.provideMerge(layerPluginGitDriver),
   Layer.provideMerge(layerSourceControlProviderRegistry),
 );
 
@@ -577,12 +614,12 @@ const layerProjectCloneTracker = ProjectCloneTracker.layer.pipe(
 
 const layerKnownWorkspaces = KnownWorkspaces.layer.pipe(
   Layer.provide(ProjectStore.layer),
-  Layer.provide(GitVcsDriver.layer),
+  Layer.provide(layerPluginGitDriver),
 );
 
 const layerReview = ReviewService.layer.pipe(
   Layer.provideMerge(layerKnownWorkspaces),
-  Layer.provideMerge(GitVcsDriver.layer),
+  Layer.provideMerge(layerPluginGitDriver),
   Layer.provideMerge(layerVcsDriverRegistry),
 );
 
@@ -824,6 +861,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   HostTimeZone.layer,
   layerThreadSettlementWorker,
   layerIdleCompactionWorker,
+  layerWorktreeRemoval,
   StorageCleanup.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
@@ -833,6 +871,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
         IdAllocator.layer,
       ),
     ),
+    Layer.provide(layerWorktreeRemoval),
   ),
   DatabaseStorage.layer.pipe(
     Layer.provide(ProjectionMaintenance.layer),
@@ -1008,7 +1047,7 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   Layer.provideMerge(ThreadViewers.layer),
   Layer.provideMerge(layerResourceDiagnostics),
   Layer.provideMerge(TraceDiagnostics.layer),
-  Layer.provideMerge(TriageService.layer.pipe(Layer.provide(GitVcsDriver.layer))),
+  Layer.provideMerge(TriageService.layer.pipe(Layer.provide(layerPluginGitDriver))),
   // Layers memoize by reference, so this is the same policy the settings layer reads.
   // The event loop monitor reports stalls to analytics, so it is built over it.
   Layer.provideMerge(
