@@ -247,6 +247,8 @@ export class TerminalManager extends Context.Service<
      * Attached viewers share one reply owner per PTY until it detaches or falls behind. Marked replies
      * from other or detached viewer IDs are dropped; identity-free writes do not claim ownership.
      */
+    readonly inputActivity: Effect.Effect<ReadonlyMap<string, number>>;
+
     readonly write: (
       input: TerminalWriteInput,
       viewerId?: string,
@@ -4861,6 +4863,8 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
       }),
     );
 
+  const terminalInputs = new Map<string, number>();
+  const inputActivity = Effect.sync(() => new Map(terminalInputs));
   const writeInput = Effect.fnUntraced(function* (
     input: TerminalWriteInput,
     viewerId: string | undefined,
@@ -4921,6 +4925,11 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
           process.write(PtyAdapter.ptyInput(data, binary));
           // Without a viewer there is no delivery to compare, and a refused write must retire nothing.
           if (viewerId === undefined) session.omittedQueries = [];
+          if (data.length > 0) {
+            terminalInputs.delete(input.threadId);
+            terminalInputs.set(input.threadId, clock.currentTimeMillisUnsafe());
+            if (terminalInputs.size > 10_000) terminalInputs.delete(terminalInputs.keys().next().value!);
+          }
         },
         catch: writeError,
       });
@@ -5320,6 +5329,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
     resyncStream,
     write,
     writeAuthorized,
+    inputActivity,
     resize,
     clear,
     close,
