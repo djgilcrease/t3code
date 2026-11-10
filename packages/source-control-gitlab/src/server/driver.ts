@@ -1,3 +1,4 @@
+import { SourceControlProviderError } from "@t3tools/contracts";
 import {
   defineSourceControlDriver,
   withOwnServices,
@@ -20,7 +21,32 @@ const services = Layer.merge(
   GitLabCredentials.layer,
 );
 
+export const makeReadApi = Effect.gen(function* () {
+  const cli = yield* GitLabCli.GitLabCli;
+  return Effect.fn("GitLabDriver.readApi")(function* (input: {
+    readonly host: string;
+    readonly path: string;
+    readonly cwd: string;
+  }) {
+    const response = yield* cli.execute({
+      cwd: input.cwd,
+      host: input.host,
+      args: ["api", "--method", "GET", "--hostname", input.host, input.path],
+      maxOutputBytes: 128 * 1024,
+    });
+    if (response.stdoutTruncated || response.stdoutInvalidUtf8)
+      return yield* new SourceControlProviderError({
+        provider: definition.kind,
+        cwd: input.cwd,
+        operation: "plugin-read",
+        detail: "Invalid API response",
+      });
+    return response.stdout;
+  });
+});
+
 const makeInstance = Effect.all({
+  readApi: makeReadApi,
   sourceControl: GitLabSourceControlProvider.make,
   discovery: Effect.succeed(GitLabSourceControlProvider.discovery),
   pullRequests: GitLabPullRequestProvider.make,
