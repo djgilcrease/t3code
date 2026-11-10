@@ -150,6 +150,7 @@ function shouldPublishAgentAwarenessEvent(
   }
 }
 
+
 export const makeAgentAwarenessPublishWorker = Effect.fnUntraced(function* <R>(
   publish: (threadId: ThreadId) => Effect.Effect<void, never, R>,
 ) {
