@@ -304,7 +304,8 @@
     "./composer-editor/attachment-insertion": "./src/composerEditor/attachmentInsertion.ts",
     "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts",
     "./plugins": "./src/plugins.ts",
-    "./state/plugins": "./src/state/plugins.ts"
+    "./state/plugins": "./src/state/plugins.ts",
+    "./notificationRouting": "./src/notificationRouting.ts"
   },
   "dependencies": {
     "@pierre/diffs": "catalog:",

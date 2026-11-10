@@ -6,13 +6,14 @@ import {
   presentThreadShell,
 } from "@t3tools/client-runtime/state/models";
 import { resolveThreadAlertKinds } from "@t3tools/client-runtime/state/thread-alert-kinds";
+import { resolvePluginNotificationRoute } from "@t3tools/client-runtime/notificationRouting";
+import { pluginCatalogsAtom } from "../state/plugins";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import type { AnyRouter } from "@tanstack/react-router";
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import { monitorHoldsWakeCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
-import type { ClientSettings } from "@t3tools/contracts/settings";
 import * as Option from "effect/Option";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
@@ -260,11 +261,38 @@ export function startThreadNotifications(
     const { notificationMode, inAppNotificationsEnabled, notificationsOnlyWhenNeeded } =
       getClientSettings();
     // Only when needed quiets sounds and system notifications for finished turns; toasts are their own setting.
-    const mode =
+    const nativeMode =
       kind === "completion" &&
       !resolveThreadAlertKinds(notificationsOnlyWhenNeeded).notifyOnCompletion
         ? "off"
         : notificationMode;
+    const effectivePreferences = () => {
+      const route = resolvePluginNotificationRoute(
+        registry.get(pluginCatalogsAtom).find((entry) => entry.environmentId === environmentId)
+          ?.catalog ?? null,
+        {
+          kind:
+            kind === "completion"
+              ? "completion"
+              : status === "approval"
+                ? "approval"
+                : status === "limited"
+                  ? "usage-limit"
+                  : status === "failed"
+                    ? "failure"
+                    : status === "request"
+                      ? "guest-request"
+                      : "input",
+          projectId: state.raw.projectId,
+          provider: state.raw.providerInstanceId,
+        },
+      );
+      return route
+        ? { notificationMode: route.mode, inAppNotificationsEnabled: route.inApp }
+        : { notificationMode: nativeMode, inAppNotificationsEnabled };
+    };
+    const { notificationMode: mode, inAppNotificationsEnabled: effectiveInApp } = effectivePreferences();
+    const active = activeThread();
     const title =
       kind === "completion"
         ? m(msg("Thread completed"))
@@ -279,7 +307,7 @@ export function startThreadNotifications(
                 : m(msg("Input needed"));
     if (hasNotificationSound(mode)) {
       void playNotificationSound(kind, () =>
-        hasNotificationSound(getClientSettings().notificationMode),
+        hasNotificationSound(effectivePreferences().notificationMode),
       );
     }
     const threadRef = { environmentId, threadId: thread.id };
@@ -516,7 +544,16 @@ export function startThreadNotifications(
 
   const syncEnvironments = () => {
     const { notificationMode, inAppNotificationsEnabled } = getClientSettings();
-    const enabled = notificationMode !== "off" || inAppNotificationsEnabled;
+    const pluginRouting = registry
+      .get(pluginCatalogsAtom)
+      .some((entry) =>
+        entry.catalog?.plugins.some(
+          (plugin) =>
+            plugin.status === "active" &&
+            plugin.notificationRoutes?.some((route) => route.inApp || route.mode !== "off"),
+        ),
+      );
+    const enabled = notificationMode !== "off" || inAppNotificationsEnabled || pluginRouting;
     if (!enabled) closeToasts(() => true);
     const environmentIds = enabled ? registry.get(environmentSummaries.environmentIdsAtom) : [];
     const activeIds = new Set(environmentIds);
@@ -536,16 +573,27 @@ export function startThreadNotifications(
   };
 
   // Listeners that only exist for some notification modes, rebuilt when the mode changes.
-  let appliedMode: ClientSettings["notificationMode"] | null = null;
+  let appliedMode: string | null = null;
   let stopModeListeners = () => {};
   const applyMode = () => {
     const nextMode = getClientSettings().notificationMode;
-    if (nextMode === appliedMode) return;
-    appliedMode = nextMode;
+    const routes = registry
+      .get(pluginCatalogsAtom)
+      .flatMap((entry) =>
+        (entry.catalog?.plugins ?? []).flatMap((plugin) =>
+          plugin.status === "active" ? (plugin.notificationRoutes ?? []) : [],
+        ),
+      );
+    const routingModes = `${nextMode}:${routes.some((route) => hasDesktopNotifications(route.mode))}:${routes.some((route) => hasNotificationSound(route.mode))}`;
+    if (routingModes === appliedMode) return;
+    appliedMode = routingModes;
     stopModeListeners();
     clearPending();
     const stops: Array<() => void> = [];
-    if (hasDesktopNotifications(nextMode)) {
+    if (
+      hasDesktopNotifications(nextMode) ||
+      routes.some((route) => hasDesktopNotifications(route.mode))
+    ) {
       const unsubscribeBadgeClear = window.desktopBridge?.onNotificationBadgeClear(clearOnFocus);
       window.addEventListener("focus", clearOnFocus);
       stops.push(() => {
@@ -554,8 +602,10 @@ export function startThreadNotifications(
         clearPending();
       });
     }
-    if (hasNotificationSound(nextMode)) {
-      // Electron's default autoplay policy needs no gesture, unlike browsers.
+    if (
+      hasNotificationSound(nextMode) ||
+      routes.some((route) => hasNotificationSound(route.mode))
+    ) {
       if (window.desktopBridge) unlockNotificationAudio();
       document.addEventListener("pointerdown", unlockNotificationAudio);
       document.addEventListener("keydown", unlockNotificationAudio);
@@ -602,6 +652,7 @@ export function startThreadNotifications(
     syncEnvironments();
   };
   const unsubscribeSettings = subscribeClientSettings(onSettings);
+  const unsubscribeRouting = registry.subscribe(pluginCatalogsAtom, onSettings);
   const unsubscribeEnvironmentIds = registry.subscribe(
     environmentSummaries.environmentIdsAtom,
     () => {
@@ -621,6 +672,7 @@ export function startThreadNotifications(
     unsubscribeSettings();
     unsubscribeProjectScope();
     for (const unsubscribe of unsubscribeProjects) unsubscribe();
+    unsubscribeRouting();
     unsubscribeEnvironmentIds();
     for (const unsubscribe of unsubscribeHidden) unsubscribe();
     unsubscribeRoute();
