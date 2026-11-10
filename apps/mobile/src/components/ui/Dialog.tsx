@@ -1,5 +1,6 @@
 import { getMessages, msg } from "gt-react-native";
 import { Alert, type AlertButton } from "react-native";
+import { clientNoticeInApp, deliverClientNotice, nextClientNoticeId } from "./clientNoticeRouter";
 
 import type { ConfirmDialogRequest, TextInputDialogRequest } from "./Dialog.types";
 import { setPromptOpen } from "./openPrompt";
@@ -7,7 +8,15 @@ import { setPromptOpen } from "./openPrompt";
 export type { ConfirmDialogRequest, TextInputDialogRequest } from "./Dialog.types";
 
 export function alert(...args: Parameters<typeof Alert.alert>): void {
-  Alert.alert(...args);
+  const [title, message] = args;
+  const notice = {
+    id: nextClientNoticeId(),
+    title: title ?? "T3 Code",
+    ...(message ? { description: message } : {}),
+    interactive: true,
+  };
+  deliverClientNotice(notice);
+  if (clientNoticeInApp(notice)) Alert.alert(...args);
 }
 
 export async function choose(title: string, choices: readonly AlertButton[]): Promise<void> {
