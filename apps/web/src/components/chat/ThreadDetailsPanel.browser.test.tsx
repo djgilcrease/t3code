@@ -303,6 +303,7 @@ function Panel({
         handle={fixture.handle}
         environmentId={threadRef.environmentId}
         threadId={threadRef.threadId}
+        hasRepository={false}
         projectId={ProjectId.make("project")}
         {...(draftId ? { draftId } : {})}
         composerDraftTarget={draftId ?? threadRef}
