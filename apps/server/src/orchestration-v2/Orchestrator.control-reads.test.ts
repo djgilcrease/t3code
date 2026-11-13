@@ -2586,9 +2586,13 @@ const checkQueueAndStopReads = (type: "thread.stop" | "run.interrupt") =>
             (detail.includes("TEMP B-TREE FOR GROUP BY") && query.includes("json_each")) ||
             (/^SEARCH .*(node|turn_item).* \(thread_id=\?\)$/.test(detail) &&
               !detail.includes("USING COVERING INDEX") &&
-              // Partial index holding only failed errors, or the full message-ordering pass.
               !detail.includes("failed_error_idx") &&
-              !(detail.includes("message_ordinal_idx") && !query.includes("json_each"))) ||
+              // That full ordering pass, through an index that holds only message items.
+              !(detail.includes("message_ordinal_idx") && !query.includes("json_each")) &&
+              // This partial index contains only waiting link cards, never completed history.
+              !detail.includes(
+                "USING INDEX orchestration_v2_projection_turn_items_waiting_link_idx ",
+              )) ||
             // Every active run in the environment, not only this thread's.
             /^SEARCH .*runs.* \(status=\?\)$/.test(detail) ||
             // A status-filtered read that fetches every typed row to check its status.
