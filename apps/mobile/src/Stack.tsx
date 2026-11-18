@@ -221,6 +221,8 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   SettingsProviderModels: msg("Models"),
   SettingsProviderSessions: msg("Native sessions"),
   SettingsProvider: msg({ context: "settings page of one coding agent provider" })`Provider`,
+  SettingsPluginPage: msg("Extension"),
+  SettingsPlugins: msg("Plugins"),
   SettingsEnvironmentMaintenance: msg("Maintenance"),
   SettingsNotifications: msg("Notifications"),
   SettingsThreads: msg("Threads"),
@@ -384,12 +386,12 @@ const SETTINGS_SCREENS = {
   SettingsPluginPage: createNativeStackScreen({
     screen: SettingsPluginPageRouteScreen,
     linking: "settings/extensions/:environmentId/:pluginId/:viewId",
-    options: settingsPage("Extension"),
+    options: settingsPage(),
   }),
   SettingsPlugins: createNativeStackScreen({
     screen: SettingsPluginsRouteScreen,
     linking: "settings/plugins",
-    options: settingsPage("Plugins"),
+    options: settingsPage(),
   }),
   SettingsEnvironmentMaintenance: createNativeStackScreen({
     screen: SettingsEnvironmentMaintenanceRouteScreen,
