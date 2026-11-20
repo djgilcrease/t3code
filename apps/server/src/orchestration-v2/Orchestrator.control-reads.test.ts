@@ -3504,6 +3504,9 @@ const checkQueueAndStopReads = (type: "thread.stop" | "run.interrupt") =>
       assert.deepEqual(unbounded, [], `${commandType} read every run or user message`);
     });
 
+    const [journalBefore] = yield* sql<{ readonly cursor: number }>`
+      SELECT COALESCE(MAX(sequence), 0) AS cursor FROM notification_journal
+    `;
     yield* observed(dispatch("queued"));
     const walks = yield* historyWalks("message.dispatch");
     const queuedRun = (yield* projections.getThreadProjection(threadId)).runs.at(-1)!;
@@ -3557,6 +3560,17 @@ const checkQueueAndStopReads = (type: "thread.stop" | "run.interrupt") =>
     );
     walks.push(...(yield* historyWalks("queued-run.cancel")));
     yield* expectBoundedReads("queued-run.cancel");
+    const notifications = yield* sql<{ readonly kind: string }>`
+      SELECT json_extract(payload_json, '$.kind') AS kind FROM notification_journal
+      WHERE sequence > ${journalBefore!.cursor}
+        AND json_extract(payload_json, '$.sourceThreadId') = ${threadId}
+      ORDER BY sequence
+    `;
+    assert.deepEqual(
+      notifications.map((row) => row.kind),
+      ["activity", "activity", "activity", "activity"],
+    );
+    stopReads.length = 0;
     const commandId = CommandId.make(`${type}:long-history-reads`);
     const result = yield* observed(
       type === "thread.stop"
