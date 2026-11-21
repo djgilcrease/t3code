@@ -5,7 +5,6 @@ import {
   EnvironmentRequestInvalidError,
 } from "@t3tools/contracts/environmentHttp";
 import {
-  PROJECT_TRACKED_FOLDERS_MAX,
   Project,
   ProjectGroupingIdentity,
   type ProjectMutation,
@@ -506,9 +505,22 @@ const projectAddCommand = Command.make("add", {
           const workspaceRoot = path.resolve(
             expandHomePath(flags.workspaceRoot.trim(), yield* HostProcess.HomeDirectory),
           );
+          const trackedFolders = flags.track
+            .map((folder) => {
+              const resolved = path.resolve(folder);
+              return {
+                path: resolved,
+                name: (path.basename(resolved) || resolved).slice(0, 128).trim(),
+              };
+            })
+            .filter(
+              (folder, index, all) =>
+                all.findIndex((other) => other.path === folder.path) === index,
+            );
           const projectId = ProjectId.make(yield* projectCommandUuid);
           const project = yield* dispatch({
             type: "project.register",
+            ...(trackedFolders.length === 0 ? {} : { trackedFolders }),
             commandId: CommandId.make(yield* projectCommandUuid),
             projectId,
             workspaceRoot,
