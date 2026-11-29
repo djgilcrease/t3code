@@ -2251,12 +2251,22 @@ it.effect("records a new thread and delegates work without reading the parent's 
         },
       ],
     });
-    const [completion] = yield* sql<{ readonly kind: string }>`
+    const latestNotification = sql<{ readonly kind: string }>`
       SELECT json_extract(payload_json, '$.kind') AS kind FROM notification_journal
       WHERE json_extract(payload_json, '$.sourceThreadId') = ${parentThreadId}
       ORDER BY sequence DESC LIMIT 1
     `;
-    assert.equal(completion?.kind, "completion");
+    assert.equal((yield* latestNotification)[0]?.kind, "activity");
+    for (const taskId of [task.id, followUp!.id]) {
+      yield* orchestrator.dispatch({
+        type: "delegated_task.completion-delivery.acknowledge",
+        commandId: CommandId.make(`ack-long-parent:${taskId}`),
+        parentThreadId,
+        taskId,
+        observedByRunId: parentRun.id,
+      });
+    }
+    assert.equal((yield* latestNotification)[0]?.kind, "completion");
   }).pipe(Effect.provide(layerTest)),
 );
 
