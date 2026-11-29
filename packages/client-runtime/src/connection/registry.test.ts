@@ -1537,6 +1537,7 @@ describe("EnvironmentRegistry", () => {
         ).toBe(true);
         yield* registry.remove(BEARER_TARGET.environmentId);
         expect(yield* registry.register(managed)).toBe(true);
+        expect(yield* registry.register(managed)).toBe(true);
         expect(
           yield* registry.register(
             new BearerConnectionRegistration({
