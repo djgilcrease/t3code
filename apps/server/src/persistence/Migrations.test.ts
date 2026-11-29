@@ -18,7 +18,7 @@ import {
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
 import { migrationManifest, runMigrations } from "./Migrations.ts";
-import notificationJournal from "./Migrations/120_NotificationJournal.ts";
+import notificationJournal from "./Migrations/121_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = Math.max(...migrationManifest.map(([id]) => id)) + 1;
@@ -80,7 +80,7 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
-  it.effect.each([81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112])(
+  it.effect.each([81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120])(
     "upgrades the published notification journal at id %s without losing events",
     (id) =>
       Effect.gen(function* () {
@@ -90,6 +90,10 @@ describe("runMigrations", () => {
         yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (${id}, 'NotificationJournal')`;
         yield* sql`INSERT INTO notification_journal (event_id, payload_json) VALUES ('retained', '{}')`;
 
+        if (id === 120) {
+          yield* sql`INSERT INTO peer_environment_links (environment_id, secret_name, label, urls_json, access, linked_at, expires_at, last_error)
+            VALUES ('retained-peer', 'peer-secret', 'Box', '[]', 'auto', '2026-11-01', '2026-12-01', 'Box did not answer.')`;
+        }
         assert.deepStrictEqual(
           yield* runMigrations(),
           migrationManifest.filter(([migrationId]) => migrationId >= id),
@@ -131,6 +135,11 @@ describe("runMigrations", () => {
           (yield* sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'layout_command_approvals'`)
             .length === 1,
         );
+        if (id === 120) {
+          const peer =
+            yield* sql`SELECT last_error FROM peer_environment_links WHERE environment_id = 'retained-peer'`;
+          assert.deepStrictEqual(peer, [{ last_error: null }]);
+        }
         const events = yield* sql`SELECT event_id, payload_json FROM notification_journal`;
         assert.deepStrictEqual(events, [{ event_id: "retained", payload_json: "{}" }]);
         assert.deepStrictEqual(yield* runMigrations(), []);

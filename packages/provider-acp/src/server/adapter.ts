@@ -280,6 +280,7 @@ export interface AcpAdapterV2RuntimeInput {
   readonly mcpServers: ReadonlyArray<EffectAcpSchema.McpServer>;
   readonly acpMcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
   readonly httpMcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
+  readonly optionalHttpMcpServerNames?: ReadonlyArray<string>;
   readonly processEnvironment?: NodeJS.ProcessEnv;
   readonly resumeSessionId?: string;
   readonly interruptPromptOnCancel?: boolean;
@@ -1238,6 +1239,7 @@ interface AcpMcpContext {
   readonly servers: ReadonlyArray<EffectAcpSchema.McpServer>;
   readonly acpServers: ReadonlyArray<EffectAcpSchema.McpServer>;
   readonly httpServers: ReadonlyArray<EffectAcpSchema.McpServer>;
+  readonly optionalHttpMcpServerNames?: ReadonlyArray<string>;
   readonly processEnvironment?: NodeJS.ProcessEnv;
   readonly endpoint?: string;
   readonly authorization?: string;
@@ -1361,6 +1363,9 @@ export function acpMcpContext(
   ];
   // codex-acp 1.2.0 and pi-acp drop injected HTTP servers, so HTTP is opt-in per flavor.
   return {
+    optionalHttpMcpServerNames: (session.tools?.servers ?? [])
+      .map((server) => server.name)
+      .filter((name) => !(name in (session.additionalServers ?? {}))),
     servers: [
       ...acpMcpServers(session.additionalServers),
       {
@@ -1424,6 +1429,7 @@ function acpMcpActivation(context: AcpMcpContext) {
     mcpServers: context.servers,
     acpMcpServers: context.acpServers,
     httpMcpServers: context.httpServers,
+    optionalHttpMcpServerNames: context.optionalHttpMcpServerNames ?? [],
   };
 }
 
@@ -3939,6 +3945,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             mcpServers: mcpContext.servers,
             acpMcpServers: mcpContext.acpServers,
             httpMcpServers: mcpContext.httpServers,
+            optionalHttpMcpServerNames: mcpContext.optionalHttpMcpServerNames ?? [],
             ...(mcpContext.processEnvironment === undefined
               ? {}
               : { processEnvironment: mcpContext.processEnvironment }),

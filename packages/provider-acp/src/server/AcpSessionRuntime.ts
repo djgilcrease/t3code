@@ -164,6 +164,7 @@ export interface AcpSessionRuntimeOptions {
   readonly httpMcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
   /** Only for dedicated first-party flavors whose agent takes HTTP MCP servers without advertising them. */
   readonly acceptsUnadvertisedHttpMcp?: boolean;
+  readonly optionalHttpMcpServerNames?: ReadonlyArray<string>;
   readonly requestLogger?: (event: AcpSessionRequestLogEvent) => Effect.Effect<void, never>;
   readonly protocolLogging?: {
     readonly logIncoming?: boolean;
@@ -1128,6 +1129,7 @@ export interface AcpSessionActivationOptions {
   readonly mcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
   readonly acpMcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
   readonly httpMcpServers?: ReadonlyArray<EffectAcpSchema.McpServer>;
+  readonly optionalHttpMcpServerNames?: ReadonlyArray<string>;
 }
 
 export class AcpSessionRuntime extends Context.Service<
@@ -2415,12 +2417,27 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
     const capabilities = initializeResult.agentCapabilities?.mcpCapabilities;
     const acpServers = activationOptions?.acpMcpServers ?? options.acpMcpServers ?? [];
     const httpServers = activationOptions?.httpMcpServers ?? options.httpMcpServers ?? [];
-    const servers =
+    const selected =
       capabilities?.acp === true && acpServers.length > 0
         ? acpServers
         : capabilities?.http === true && httpServers.length > 0
           ? httpServers
           : (activationOptions?.mcpServers ?? options.mcpServers ?? []);
+    const optionalHttpNames = new Set(
+      activationOptions?.optionalHttpMcpServerNames ?? options.optionalHttpMcpServerNames,
+    );
+    const servers =
+      capabilities?.http === true || options.acceptsUnadvertisedHttpMcp === true
+        ? selected
+        : selected.filter(
+            (server) =>
+              !(
+                "type" in server &&
+                server.type === "http" &&
+                typeof server.name === "string" &&
+                optionalHttpNames.has(server.name)
+              ),
+          );
     if (
       servers.some(
         (server) =>

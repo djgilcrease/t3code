@@ -440,6 +440,15 @@ describe("AcpSessionRuntime", () => {
       });
       // This agent does not advertise additional directories, so the thread's other folders stay out.
       expect(created?.payload).not.toHaveProperty("additionalDirectories");
+      const rejected = yield* runtime
+        .forkSession("mock-session-1", {
+          acpMcpServers: [
+            { type: "acp", name: "t3-code", serverId: "t3-code" },
+            { type: "http", name: "required-plugin", url: "https://example.test/mcp", headers: [] },
+          ],
+        })
+        .pipe(Effect.exit);
+      expect(String(rejected)).toContain("does not advertise the selected MCP transport");
     }).pipe(
       Effect.provide(
         AcpSessionRuntime.layer({
@@ -452,7 +461,11 @@ describe("AcpSessionRuntime", () => {
           clientInfo: { name: "t3-test", version: "0.0.0" },
           authMethodId: "test",
           mcpServers: [{ type: "stdio", name: "t3-code", command: "/usr/bin/node", args: [] }],
-          acpMcpServers: [{ type: "acp", name: "t3-code", serverId: "t3-code" }],
+          acpMcpServers: [
+            { type: "acp", name: "t3-code", serverId: "t3-code" },
+            { type: "http", name: "user-http", url: "https://example.test/mcp", headers: [] },
+          ],
+          optionalHttpMcpServerNames: ["user-http"],
           extraRoots: ["/tmp/t3-tracked"],
           requestLogger: (event) =>
             Effect.sync(() => {
