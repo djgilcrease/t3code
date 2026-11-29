@@ -50,6 +50,7 @@ export function shouldRefreshNotificationPresentation(
     case "thread.unpinned":
     case "thread.pin-reordered":
     case "thread.active-reordered":
+    case "thread.tool-overrides-updated":
     case "thread.tags-updated":
     case "thread.visited":
     case "thread.visit-recorded":
