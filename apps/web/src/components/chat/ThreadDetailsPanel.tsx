@@ -370,7 +370,13 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 context={{ projectId: props.projectId, threadId: props.threadId }}
               />
               <ThreadDetailsBlocks order={order} blocks={blocks} />
-              {show.environment && props.isServerThread ? <PluginThreadItems hasRepository={props.hasRepository} environmentId={props.environmentId} threadId={props.threadId} /> : null}
+              {show.environment && props.isServerThread ? (
+                <PluginThreadItems
+                  hasRepository={props.hasRepository}
+                  environmentId={props.environmentId}
+                  threadId={props.threadId}
+                />
+              ) : null}
 
               {/* Shown only when no section above has content, so an emptied card can be refilled.
                   `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}
