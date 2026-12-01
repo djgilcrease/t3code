@@ -18,7 +18,7 @@ import {
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
 import { migrationManifest, runMigrations } from "./Migrations.ts";
-import notificationJournal from "./Migrations/121_NotificationJournal.ts";
+import notificationJournal from "./Migrations/122_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = Math.max(...migrationManifest.map(([id]) => id)) + 1;
@@ -80,7 +80,7 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
-  it.effect.each([81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120])(
+  it.effect.each([81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121])(
     "upgrades the published notification journal at id %s without losing events",
     (id) =>
       Effect.gen(function* () {
@@ -134,6 +134,13 @@ describe("runMigrations", () => {
         assert.isTrue(
           (yield* sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'layout_command_approvals'`)
             .length === 1,
+        );
+        const feedbackColumns = yield* sql<{
+          readonly name: string;
+        }>`PRAGMA table_info(agent_feedback)`;
+        assert.include(
+          feedbackColumns.map((column) => column.name),
+          "error_code",
         );
         if (id === 120) {
           const peer =

@@ -338,7 +338,13 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 context={{ projectId: props.projectId, threadId: props.threadId }}
               />
               <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
-              {show.environment && props.isServerThread ? <PluginThreadItems hasRepository={props.hasRepository} environmentId={props.environmentId} threadId={props.threadId} /> : null}
+              {show.environment && props.isServerThread ? (
+                <PluginThreadItems
+                  hasRepository={props.hasRepository}
+                  environmentId={props.environmentId}
+                  threadId={props.threadId}
+                />
+              ) : null}
 
               {/* Shown only when no section above has content, so an emptied card can be refilled. */}
               <div className="p-2 group-has-[[data-thread-details-block]:not(:empty)]/details-items:hidden">
