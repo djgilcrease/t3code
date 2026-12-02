@@ -38,7 +38,7 @@ export function PluginManagement({
           setError(
             failure instanceof Error
               ? failure.message
-              : gt("The plugin operation failed. Try again."),
+              : gt`The plugin operation failed. Try again.`,
           );
         }
       })
@@ -92,10 +92,8 @@ export function PluginManagement({
               <p className="break-all text-xs text-muted-foreground">{plugin.source.repository}</p>
               <p className="text-xs text-muted-foreground">
                 {plugin.source.checkFailed
-                  ? gt("Update check failed. Try again when the repository is reachable.")
-                  : gt("Last checked {value0}", {
-                      value0: new Date(plugin.source.checkedAt).toLocaleString(),
-                    })}
+                  ? gt`Update check failed. Try again when the repository is reachable.`
+                  : gt`Last checked ${{ value0: new Date(plugin.source.checkedAt).toLocaleString() }}`}
               </p>
             </>
           )}
@@ -123,7 +121,7 @@ export function PluginManagement({
                 })
               }
             >
-              {plugin.status === "disabled" ? gt("Enable") : gt("Disable")}
+              {plugin.status === "disabled" ? gt`Enable` : gt`Disable`}
             </Button>
             {(plugin.status === "stopped" || plugin.status === "failed") && (
               <Button

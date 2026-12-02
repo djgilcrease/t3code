@@ -38,7 +38,7 @@ export function PluginAssociationsView({
             onPress={() => item.open && void run(item.open)}
           />
           <Button
-            label={gt("Remove {value0}", { value0: item.label })}
+            label={gt`Remove ${{ value0: item.label }}`}
             disabled={busy || !canRun(item.select)}
             onPress={() => void run(item.select)}
           />
@@ -53,11 +53,7 @@ export function PluginAssociationsView({
       )}
       {block.selected.length > 1 && (
         <Button
-          label={
-            expanded
-              ? gt("Show less")
-              : gt("Show {value0} more", { value0: block.selected.length - 1 })
-          }
+          label={expanded ? gt`Show less` : gt`Show ${{ value0: block.selected.length - 1 }} more`}
           onPress={() => setExpanded(!expanded)}
         />
       )}
@@ -65,13 +61,13 @@ export function PluginAssociationsView({
       {searching && (
         <View className="gap-2">
           <TextInput
-            accessibilityLabel={gt("Search {value0}", { value0: block.label })}
+            accessibilityLabel={gt`Search ${{ value0: block.label }}`}
             value={query}
             maxLength={200}
             onChangeText={setQuery}
             onSubmitEditing={submit}
           />
-          <Button label={gt("Search")} disabled={busy} onPress={submit} />
+          <Button label={gt`Search`} disabled={busy} onPress={submit} />
           {block.options.map((item) => (
             <Button
               key={item.id}
@@ -87,7 +83,7 @@ export function PluginAssociationsView({
           )}
           {block.nextCursor && (
             <Button
-              label={gt("Next page")}
+              label={gt`Next page`}
               disabled={busy || query !== submitted}
               onPress={() => search(submitted, block.nextCursor)}
             />

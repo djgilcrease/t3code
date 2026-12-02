@@ -45,7 +45,7 @@ function PluginsSettings() {
           onChange={(next) => setMachine(next.machine ? (next.machine as EnvironmentId) : null)}
         />
       </div>
-      <SettingsSection title={gt("Install plugin")}>
+      <SettingsSection title={gt`Install plugin`}>
         <div className="space-y-4 p-4">
           <p className="text-sm text-muted-foreground">
             <T>
@@ -89,10 +89,10 @@ function PluginsSettings() {
               }
             >
               {installation.busy
-                ? gt("Installing…")
+                ? gt`Installing…`
                 : machine === null
-                  ? gt("Install on All")
-                  : gt("Install on this machine")}
+                  ? gt`Install on All`
+                  : gt`Install on this machine`}
             </Button>
           </form>
           <div aria-live="polite" className="space-y-2">

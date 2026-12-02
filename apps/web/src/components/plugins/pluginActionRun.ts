@@ -59,9 +59,7 @@ async function execute(run: PluginActionRun, step: PluginActionStep): Promise<Pl
   if (!command)
     return {
       ok: false,
-      message: m(
-        msg("{value0} cannot run this step on that environment.", { value0: run.plugin.name }),
-      ),
+      message: m(msg`${{ value0: run.plugin.name }} cannot run this step on that environment.`),
     };
   const outcome = await runAtomCommand(
     appAtomRegistry,
