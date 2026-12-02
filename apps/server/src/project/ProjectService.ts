@@ -684,7 +684,9 @@ export const make = Effect.gen(function* () {
           ...(input.defaultModelSelection === undefined
             ? {}
             : { defaultModelSelection: input.defaultModelSelection }),
-          ...(input.groupingIdentity === undefined ? {} : { groupingIdentity: input.groupingIdentity }),
+          ...(input.groupingIdentity === undefined
+            ? {}
+            : { groupingIdentity: input.groupingIdentity }),
           ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
           trackedFolders,
         },
