@@ -424,7 +424,7 @@ function ProjectOverviewContent(props: {
         </SettingsSection>
       ) : null}
 
-      <SettingsSection title={gt("New threads")}>
+      <SettingsSection title={gt`New threads`}>
         {props.members.map((member) => (
           <PluginPanels
             key={`${member.environmentId}:${member.id}`}

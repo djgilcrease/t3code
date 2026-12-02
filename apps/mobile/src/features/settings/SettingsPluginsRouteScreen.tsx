@@ -31,15 +31,15 @@ export function SettingsPluginsRouteScreen() {
   );
   return (
     <SettingsScreen
-      title={gt("Plugins")}
+      title={gt`Plugins`}
       menus={[
         {
-          title: gt("Plugin machines"),
+          title: gt`Plugin machines`,
           icon: "desktopcomputer",
           items: [
             {
               id: "all",
-              title: gt("All connected machines"),
+              title: gt`All connected machines`,
               selected: machine === null,
               onPress: () => setMachine(null),
             },
@@ -63,9 +63,9 @@ export function SettingsPluginsRouteScreen() {
             Installing plugins on<Var> </Var>
             <Var>
               {machine === null
-                ? gt("All connected machines")
+                ? gt`All connected machines`
                 : (machines.find((entry) => entry.environmentId === machine)?.label ??
-                  gt("Offline machine"))}
+                  gt`Offline machine`)}
             </Var>
           </T>
         </Text>
@@ -84,7 +84,7 @@ export function SettingsPluginsRouteScreen() {
           </T>
         </Text>
         <TextInput
-          accessibilityLabel={gt("Plugin repository URL")}
+          accessibilityLabel={gt`Plugin repository URL`}
           placeholder="https://github.com/owner/plugin"
           value={installation.repository}
           onChangeText={installation.setRepository}
@@ -97,10 +97,10 @@ export function SettingsPluginsRouteScreen() {
         <Button
           label={
             installation.busy
-              ? gt("Installing…")
+              ? gt`Installing…`
               : machine === null
-                ? gt("Install on All")
-                : gt("Install on this machine")
+                ? gt`Install on All`
+                : gt`Install on this machine`
           }
           disabled={installation.busy || !installation.repository.trim() || targets.length === 0}
           onPress={() => void installation.run(targets.map((target) => target.environmentId))}
@@ -114,7 +114,7 @@ export function SettingsPluginsRouteScreen() {
             </Text>
             {result.state !== "installed" && result.state !== "preserved" && (
               <Button
-                label={gt("Retry this machine")}
+                label={gt`Retry this machine`}
                 disabled={installation.busy}
                 onPress={() => void installation.run([result.environmentId], true)}
               />
