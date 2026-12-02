@@ -26,7 +26,7 @@ export function SettingsPluginPageRouteScreen({
       (page) => page.pluginId === pluginId && page.viewId === viewId,
     );
   return (
-    <SettingsScreen title={page?.title ?? gt("Extension")}>
+    <SettingsScreen title={page?.title ?? gt`Extension`}>
       <ScreenScrollView className="flex-1" contentContainerClassName="gap-4 px-5 py-4">
         <PluginPanels
           environmentId={environmentId}

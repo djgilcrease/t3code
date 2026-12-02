@@ -39,7 +39,7 @@ export function PluginManagement({
           setError(
             failure instanceof Error
               ? failure.message
-              : gt("The plugin operation failed. Try again."),
+              : gt`The plugin operation failed. Try again.`,
           );
         }
       })
@@ -57,7 +57,7 @@ export function PluginManagement({
         </T>
       </Text>
       <MaterialButton
-        label={gt("Check for updates")}
+        label={gt`Check for updates`}
         disabled={!allowed || busy}
         onPress={() => void run({ operation: "check" })}
       />
@@ -83,22 +83,20 @@ export function PluginManagement({
               <Text selectable>{plugin.source.repository}</Text>
               <Text>
                 {plugin.source.checkFailed
-                  ? gt("Update check failed. Try again when the repository is reachable.")
-                  : gt("Last checked {value0}", {
-                      value0: new Date(plugin.source.checkedAt).toLocaleString(),
-                    })}
+                  ? gt`Update check failed. Try again when the repository is reachable.`
+                  : gt`Last checked ${{ value0: new Date(plugin.source.checkedAt).toLocaleString() }}`}
               </Text>
             </>
           )}
           {plugin.source && plugin.source.latestCommit !== plugin.source.commit && (
             <MaterialButton
-              label={gt("Update to {value0}", { value0: plugin.source.latestTag })}
+              label={gt`Update to ${{ value0: plugin.source.latestTag }}`}
               disabled={!allowed || busy}
               onPress={() => void run({ operation: "update", pluginId: plugin.id })}
             />
           )}
           <MaterialButton
-            label={plugin.status === "disabled" ? gt("Enable") : gt("Disable")}
+            label={plugin.status === "disabled" ? gt`Enable` : gt`Disable`}
             disabled={!allowed || busy}
             onPress={() =>
               void run({
@@ -110,7 +108,7 @@ export function PluginManagement({
           />
           {(plugin.status === "stopped" || plugin.status === "failed") && (
             <MaterialButton
-              label={gt("Retry plugin")}
+              label={gt`Retry plugin`}
               disabled={!allowed || busy}
               onPress={() => void run({ operation: "restart", pluginId: plugin.id })}
             />
@@ -131,7 +129,7 @@ export function PluginManagement({
             </Text>
           )}
           <MaterialButton
-            label={gt("Remove")}
+            label={gt`Remove`}
             tone="danger"
             disabled={!allowed || busy}
             onPress={() => void run({ operation: "remove", pluginId: plugin.id })}
@@ -170,7 +168,7 @@ function RestartLimit({
         <T>Restart attempt limit</T>
       </Text>
       <TextInput
-        accessibilityLabel={gt("Restart attempt limit")}
+        accessibilityLabel={gt`Restart attempt limit`}
         keyboardType="number-pad"
         value={value}
         editable={!disabled}
@@ -178,7 +176,7 @@ function RestartLimit({
         className="min-h-12 rounded-lg border border-border px-3 text-foreground"
       />
       <MaterialButton
-        label={gt("Save limit")}
+        label={gt`Save limit`}
         disabled={
           disabled ||
           !Number.isInteger(attempts) ||

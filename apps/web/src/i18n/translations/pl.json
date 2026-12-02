@@ -21012,7 +21012,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "na komputerze, który otworzył tę stronę"]
+      "c": [
+        " ",
+        "na komputerze, który otworzył tę stronę"
+      ]
     }
   ],
   "d45fa27e38818ed1": [
@@ -21023,7 +21026,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· dostęp otrzymuje każdy, kto go uruchamia"]
+      "c": [
+        " ",
+        "· dostęp otrzymuje każdy, kto go uruchamia"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "Zatwierdzaj tylko logowanie, które właśnie rozpocząłeś.",
@@ -46183,5 +46189,78 @@
   "a5b6a6a68d78abdc": "aktualizacja",
   "d13e8d51c8e3627c": "usuwanie",
   "3c1e19e9f1d6c33c": "ponowne uruchomienie",
-  "574cb3631c2a2860": "awaria"
+  "574cb3631c2a2860": "awaria",
+  "960c340e4677f8d1": "Polecenie wtyczki nie powiodło się. Spróbuj ponownie.",
+  "c6071270de0fd993": "Wtyczka nie zakończyła działania. Spróbuj ponownie.",
+  "e31fe3b76c386aef": "Zainstaluj wtyczkę",
+  "433b799491582cb9": "Zainstaluj na wszystkich",
+  "3261ced927cc75c7": "Zainstaluj na tym komputerze",
+  "97473a543b0d6051": [
+    "Usuń ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Pokaż więcej (",
+    [
+      "value0"
+    ],
+    ")"
+  ],
+  "c43df4cb2b00376b": [
+    "Szukaj: ",
+    [
+      "value0"
+    ]
+  ],
+  "ae7bbc4574b4ce25": "Operacja wtyczki nie powiodła się. Spróbuj ponownie.",
+  "4a20b7d355fa9a84": "Sprawdzenie aktualizacji nie powiodło się. Spróbuj ponownie, gdy repozytorium będzie dostępne.",
+  "e062a1aa93333a85": [
+    "Ostatnio sprawdzono: ",
+    [
+      "value0"
+    ]
+  ],
+  "e78a4ea2cff413f5": [
+    "Zaktualizuj do ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3759a9edd89d23fe": [
+    "Zatrzymano. Liczba nieudanych prób: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Aby wznowić działanie, ponów próbę ręcznie."
+  ],
+  "dab72d9d30e05a35": "Kopiuj klucz",
+  "7d5e182467672d61": "Rozszerzenia",
+  "ab695998bb31223f": [
+    "W żadnym innym połączonym środowisku nie zainstalowano wtyczki ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " nie może wykonać tego kroku w tym środowisku."
+  ],
+  "a6e13c4822a7e4ce": "Anulowano.",
+  "60b330d6c0b5f65c": "Wtyczki",
+  "ac5e710e62185dcc": "rozszerzenia",
+  "317ad51883d311bc": "GitHub",
+  "8dc4c802173f17ec": "GitLab",
+  "e651c42ec7e0bd88": "instalacja",
+  "9eeb8987a4a4976c": "aktualizacja",
+  "14aeabb5bff41752": "usuwanie",
+  "fc3918978b9ae370": "ponowne uruchomienie",
+  "461737b7013677e2": "awaria"
 }

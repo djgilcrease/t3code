@@ -45,7 +45,7 @@ export function PluginAssociationsView({
             size="sm"
             disabled={busy || !canRun(item.select)}
             onClick={() => void run(item.select)}
-            aria-label={gt("Remove {value0}", { value0: item.label })}
+            aria-label={gt`Remove ${{ value0: item.label }}`}
           >
             <T>Remove</T>
           </Button>
@@ -63,9 +63,7 @@ export function PluginAssociationsView({
       )}
       {block.selected.length > 1 && (
         <Button variant="ghost" size="sm" onClick={() => setExpanded(!expanded)}>
-          {expanded
-            ? gt("Show less")
-            : gt("Show {value0} more", { value0: block.selected.length - 1 })}
+          {expanded ? gt`Show less` : gt`Show ${{ value0: block.selected.length - 1 }} more`}
         </Button>
       )}
       <details>
@@ -78,7 +76,7 @@ export function PluginAssociationsView({
           }}
         >
           <Input
-            aria-label={gt("Search {value0}", { value0: block.label })}
+            aria-label={gt`Search ${{ value0: block.label }}`}
             value={query}
             maxLength={200}
             onChange={(event) => setQuery(event.target.value)}

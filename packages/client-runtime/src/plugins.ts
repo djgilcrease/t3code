@@ -1,5 +1,5 @@
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 import type {
   PluginBlock,
   PluginInput,
@@ -160,7 +160,7 @@ const decodeNoticeResult = Schema.decodeUnknownOption(PluginNoticeResult);
 export function pluginNoticeResult(value: unknown): PluginNoticeResult | null {
   return Option.getOrNull(decodeNoticeResult(value));
 }
-const failed = (message: string | null, resolve: MFunctionType): PluginNoticeResult => ({
+const failed = (message: string | null, resolve: M): PluginNoticeResult => ({
   $t3: "notice",
   tone: "danger",
   text: message ?? resolve(msg("The plugin command failed. Try again.")),
@@ -175,7 +175,7 @@ const MAX_PLUGIN_RELAY_STEPS = 5_000;
  * Null means it finished with nothing to show, or was cancelled.
  */
 export async function runPluginAction(options: {
-  readonly resolve?: MFunctionType;
+  readonly resolve?: M;
   readonly start: PluginActionStep;
   readonly execute: (step: PluginActionStep) => Promise<PluginActionReply>;
   readonly onStatus?: (status: string) => void;

@@ -42,7 +42,7 @@ export function PluginSettingsLinks({ query }: { query: string }) {
   );
   if (visible.length === 0) return null;
   return (
-    <SettingsSection title={gt("Extensions")}>
+    <SettingsSection title={gt`Extensions`}>
       {visible.map((page) => (
         <SettingsRow
           key={`${page.environmentId}:${page.pluginId}:${page.viewId}`}

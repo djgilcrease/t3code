@@ -24532,5 +24532,93 @@
   "07063441ea51c598": "“Todas” instala nas máquinas conectadas quando você pressiona Instalar. Máquinas conectadas depois precisam de outra instalação em Todas. Reconecte as máquinas que falharam e tente novamente abaixo. As instalações existentes, incluindo versões e configurações, são mantidas.",
   "509839a29ad79e4f": "Plugins executam código confiável. Cada máquina verifica a versão estável mais recente do repositório com suas próprias credenciais Git. As versões podem variar. Dados, segredos, configurações e caminhos locais nunca são copiados.",
   "f92a03b2cdb9b634": "Nenhuma máquina conectada.",
-  "98eb98dbb13e1361": "Offline. Reconecte para gerenciar plugins."
+  "98eb98dbb13e1361": "Offline. Reconecte para gerenciar plugins.",
+  "960c340e4677f8d1": "O comando do plugin falhou. Tente novamente.",
+  "c6071270de0fd993": "O plugin não terminou. Tente novamente.",
+  "179b9ff0fd5f1c79": "Extensão",
+  "60b330d6c0b5f65c": "Plugins",
+  "97473a543b0d6051": [
+    "Remover ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Mostrar mais ",
+    [
+      "value0"
+    ]
+  ],
+  "c43df4cb2b00376b": [
+    "Pesquisar em ",
+    [
+      "value0"
+    ]
+  ],
+  "134f15fef3d90829": "Próxima página",
+  "ae7bbc4574b4ce25": "A operação do plugin falhou. Tente novamente.",
+  "4a20b7d355fa9a84": "A verificação de atualizações falhou. Tente novamente quando o repositório estiver acessível.",
+  "e062a1aa93333a85": [
+    "Última verificação: ",
+    [
+      "value0"
+    ]
+  ],
+  "cbcd33e1db4868ab": [
+    "Atualizar para ",
+    [
+      "value0"
+    ]
+  ],
+  "4a28b56ab348075e": "Ativar",
+  "deac3ea8d60804a3": "Desativar",
+  "ab6c1a7d8587693a": "Tentar o plugin novamente",
+  "6e50bd37c5caf556": "Limite de tentativas de reinício",
+  "abba0b6db5d0913f": "Salvar limite",
+  "3759a9edd89d23fe": [
+    "Interrompido após ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " tentativas com falha. Tente novamente explicitamente para reiniciar."
+  ],
+  "dab72d9d30e05a35": "Copiar chave",
+  "f59324b2eed851a6": "Ocultar chave",
+  "bc116e803b93b40f": "Escolher imagem (no máximo 64 KiB)",
+  "7d5e182467672d61": "Extensões",
+  "26ae99e654c28a70": "Esta máquina",
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " não pode executar esta etapa nesse ambiente."
+  ],
+  "a6e13c4822a7e4ce": "Cancelado.",
+  "acf52e34ddeffb79": [
+    "Nenhum outro ambiente conectado tem ",
+    [
+      "value0"
+    ],
+    " instalado."
+  ],
+  "8a06a70509b62c79": "Máquinas dos plugins",
+  "5a6b59f1dbc24a8e": "Todas as máquinas conectadas",
+  "8fe1d6b961832f61": "Máquina offline",
+  "db9faa27d5e14ca3": "URL do repositório do plugin",
+  "bb13948928f4ce11": "Instalando…",
+  "433b799491582cb9": "Instalar em Todas",
+  "3261ced927cc75c7": "Instalar nesta máquina",
+  "7fee73b5c77eb527": "Tentar esta máquina novamente",
+  "4891c3e07e8f5494": [
+    "Instalar plugins em",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ]
 }

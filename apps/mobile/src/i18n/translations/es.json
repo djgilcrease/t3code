@@ -24554,5 +24554,94 @@
   "07063441ea51c598": "«Todos» instala en los equipos conectados al pulsar Instalar. Para los que se conecten después, debes volver a instalar en Todos. Reconecta los equipos que fallaron y reinténtalo abajo. Se conservan las instalaciones existentes, incluidas sus versiones y ajustes.",
   "509839a29ad79e4f": "Los complementos ejecutan código de confianza. Cada equipo verifica la última versión estable del repositorio con sus propias credenciales de Git. Las versiones pueden variar. Los datos, secretos, ajustes y rutas locales nunca se copian.",
   "f92a03b2cdb9b634": "No hay equipos conectados.",
-  "98eb98dbb13e1361": "Sin conexión. Reconecta para gestionar complementos."
+  "98eb98dbb13e1361": "Sin conexión. Reconecta para gestionar complementos.",
+  "960c340e4677f8d1": "El comando del complemento falló. Vuelve a intentarlo.",
+  "c6071270de0fd993": "El complemento no terminó. Vuelve a intentarlo.",
+  "179b9ff0fd5f1c79": "Extensión",
+  "60b330d6c0b5f65c": "Complementos",
+  "97473a543b0d6051": [
+    "Eliminar ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Mostrar ",
+    [
+      "value0"
+    ],
+    " más"
+  ],
+  "c43df4cb2b00376b": [
+    "Buscar en ",
+    [
+      "value0"
+    ]
+  ],
+  "134f15fef3d90829": "Página siguiente",
+  "ae7bbc4574b4ce25": "La operación del complemento falló. Vuelve a intentarlo.",
+  "4a20b7d355fa9a84": "Falló la búsqueda de actualizaciones. Reinténtalo cuando el repositorio esté accesible.",
+  "e062a1aa93333a85": [
+    "Última comprobación: ",
+    [
+      "value0"
+    ]
+  ],
+  "cbcd33e1db4868ab": [
+    "Actualizar a ",
+    [
+      "value0"
+    ]
+  ],
+  "4a28b56ab348075e": "Activar",
+  "deac3ea8d60804a3": "Desactivar",
+  "ab6c1a7d8587693a": "Reintentar complemento",
+  "6e50bd37c5caf556": "Límite de intentos de reinicio",
+  "abba0b6db5d0913f": "Guardar límite",
+  "3759a9edd89d23fe": [
+    "Detenido tras ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " intentos fallidos. Vuelve a intentarlo explícitamente para reiniciar."
+  ],
+  "dab72d9d30e05a35": "Copiar clave",
+  "f59324b2eed851a6": "Ocultar clave",
+  "bc116e803b93b40f": "Elegir imagen (máximo 64 KiB)",
+  "7d5e182467672d61": "Extensiones",
+  "26ae99e654c28a70": "Este equipo",
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " no puede ejecutar este paso en ese entorno."
+  ],
+  "a6e13c4822a7e4ce": "Cancelado.",
+  "acf52e34ddeffb79": [
+    "Ningún otro entorno conectado tiene ",
+    [
+      "value0"
+    ],
+    " instalado."
+  ],
+  "8a06a70509b62c79": "Equipos de complementos",
+  "5a6b59f1dbc24a8e": "Todos los equipos conectados",
+  "8fe1d6b961832f61": "Equipo sin conexión",
+  "db9faa27d5e14ca3": "URL del repositorio del complemento",
+  "bb13948928f4ce11": "Instalando…",
+  "433b799491582cb9": "Instalar en Todos",
+  "3261ced927cc75c7": "Instalar en este equipo",
+  "7fee73b5c77eb527": "Reintentar este equipo",
+  "4891c3e07e8f5494": [
+    "Instalar complementos en",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ]
 }

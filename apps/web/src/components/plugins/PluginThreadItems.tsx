@@ -356,7 +356,7 @@ function PluginStatusActionDialog({ run }: { run: PluginActionRun }) {
             ) : null}
             {run.phase === "running" ? (
               <p role="status" className="text-muted-foreground text-sm">
-                {run.status ?? gt("Working…")}
+                {run.status ?? gt`Working…`}
               </p>
             ) : null}
             {run.notice ? (
@@ -373,11 +373,11 @@ function PluginStatusActionDialog({ run }: { run: PluginActionRun }) {
           </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              {run.phase === "done" ? gt("Close") : gt("Cancel")}
+              {run.phase === "done" ? gt`Close` : gt`Cancel`}
             </Button>
             {run.phase !== "done" ? (
               <Button type="submit" disabled={blocked || run.phase === "running"}>
-                {run.phase === "running" ? gt("Working…") : title}
+                {run.phase === "running" ? gt`Working…` : title}
               </Button>
             ) : thread ? (
               <Button

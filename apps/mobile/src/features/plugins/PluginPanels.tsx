@@ -219,9 +219,7 @@ function PluginPanel({
         if (outcome._tag === "Failure" && !isAtomCommandInterrupted(outcome)) {
           const failure = squashAtomCommandFailure(outcome);
           setError(
-            failure instanceof Error
-              ? failure.message
-              : gt("The plugin command failed. Try again."),
+            failure instanceof Error ? failure.message : gt`The plugin command failed. Try again.`,
           );
         }
         registry.refresh(query);
@@ -240,7 +238,7 @@ function PluginPanel({
     <View className="gap-3 rounded-xl border border-border p-4">
       <Text className="font-t3-medium text-foreground">{content?.title ?? view.title}</Text>
       <MaterialButton
-        label={page ? gt("Back") : gt("Refresh")}
+        label={page ? gt`Back` : gt`Refresh`}
         onPress={() => {
           setPage(null);
           registry.refresh(query);
@@ -264,14 +262,14 @@ function PluginPanel({
             <T>Hidden again after 30 seconds. Copy only to a destination you trust.</T>
           </Text>
           <MaterialButton
-            label={copied ? gt("Copied") : gt("Copy key")}
+            label={copied ? gt`Copied` : gt`Copy key`}
             onPress={() =>
               void Clipboard.setStringAsync(secret.value)
                 .then(() => setCopied(true))
                 .catch(() => setCopied(false))
             }
           />
-          <MaterialButton label={gt("Dismiss key")} onPress={() => setSecret(null)} />
+          <MaterialButton label={gt`Dismiss key`} onPress={() => setSecret(null)} />
         </View>
       )}
       {result._tag === "Failure" && (
@@ -505,7 +503,7 @@ function PluginFormView({
             </View>
           ) : field.kind === "image" ? (
             <MaterialButton
-              label={gt("Choose image (at most 64 KiB)")}
+              label={gt`Choose image (at most 64 KiB)`}
               disabled={busy || !allowed}
               onPress={() => {
                 void launchImageLibraryAsync({ mediaTypes: ["images"], base64: true })
@@ -580,8 +578,8 @@ function PluginCollection({
   return (
     <View className="gap-2">
       <TextInput
-        accessibilityLabel={gt("Search {value0}", { value0: block.label })}
-        placeholder={gt("Search {value0}", { value0: block.label })}
+        accessibilityLabel={gt`Search ${{ value0: block.label }}`}
+        placeholder={gt`Search ${{ value0: block.label }}`}
         value={search}
         onChangeText={(value) => {
           setSearch(value);

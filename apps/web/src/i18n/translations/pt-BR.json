@@ -16431,7 +16431,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "no computador que abriu esta página"]
+      "c": [
+        " ",
+        "no computador que abriu esta página"
+      ]
     }
   ],
   "d45fa27e38818ed1": [
@@ -16442,7 +16445,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· quem executar recebe este acesso"]
+      "c": [
+        " ",
+        "· quem executar recebe este acesso"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",
@@ -38813,5 +38819,77 @@
   "a5b6a6a68d78abdc": "atualizar",
   "d13e8d51c8e3627c": "remover",
   "3c1e19e9f1d6c33c": "reiniciar",
-  "574cb3631c2a2860": "falha"
+  "574cb3631c2a2860": "falha",
+  "960c340e4677f8d1": "O comando do plugin falhou. Tente novamente.",
+  "c6071270de0fd993": "O plugin não terminou. Tente novamente.",
+  "e31fe3b76c386aef": "Instalar plugin",
+  "433b799491582cb9": "Instalar em Todas",
+  "3261ced927cc75c7": "Instalar nesta máquina",
+  "97473a543b0d6051": [
+    "Remover ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Mostrar mais ",
+    [
+      "value0"
+    ]
+  ],
+  "c43df4cb2b00376b": [
+    "Pesquisar em ",
+    [
+      "value0"
+    ]
+  ],
+  "ae7bbc4574b4ce25": "A operação do plugin falhou. Tente novamente.",
+  "4a20b7d355fa9a84": "A verificação de atualizações falhou. Tente novamente quando o repositório estiver acessível.",
+  "e062a1aa93333a85": [
+    "Última verificação: ",
+    [
+      "value0"
+    ]
+  ],
+  "e78a4ea2cff413f5": [
+    "Atualizar para ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3759a9edd89d23fe": [
+    "Interrompido após ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " tentativas com falha. Tente novamente explicitamente para reiniciar."
+  ],
+  "dab72d9d30e05a35": "Copiar chave",
+  "7d5e182467672d61": "Extensões",
+  "ab695998bb31223f": [
+    "Nenhum outro ambiente conectado tem ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " instalado."
+  ],
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " não pode executar esta etapa nesse ambiente."
+  ],
+  "a6e13c4822a7e4ce": "Cancelado.",
+  "60b330d6c0b5f65c": "Plugins",
+  "ac5e710e62185dcc": "extensões",
+  "317ad51883d311bc": "github",
+  "8dc4c802173f17ec": "gitlab",
+  "e651c42ec7e0bd88": "instalar",
+  "9eeb8987a4a4976c": "atualizar",
+  "14aeabb5bff41752": "remover",
+  "fc3918978b9ae370": "reiniciar",
+  "461737b7013677e2": "falha"
 }

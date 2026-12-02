@@ -16293,7 +16293,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
+      "c": [
+        " ",
+        "sur l’ordinateur qui a ouvert cette page"
+      ]
     }
   ],
   "d45fa27e38818ed1": [
@@ -16304,7 +16307,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· quiconque l’exécute obtient cet accès"]
+      "c": [
+        " ",
+        "· quiconque l’exécute obtient cet accès"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
@@ -38652,5 +38658,78 @@
   "a5b6a6a68d78abdc": "mettre à jour",
   "d13e8d51c8e3627c": "supprimer",
   "3c1e19e9f1d6c33c": "redémarrer",
-  "574cb3631c2a2860": "plantage"
+  "574cb3631c2a2860": "plantage",
+  "960c340e4677f8d1": "La commande du module a échoué. Réessayez.",
+  "c6071270de0fd993": "Le module n’a pas terminé. Réessayez.",
+  "e31fe3b76c386aef": "Installer un module",
+  "433b799491582cb9": "Installer sur Toutes",
+  "3261ced927cc75c7": "Installer sur cette machine",
+  "97473a543b0d6051": [
+    "Supprimer ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Afficher ",
+    [
+      "value0"
+    ],
+    " de plus"
+  ],
+  "c43df4cb2b00376b": [
+    "Rechercher dans ",
+    [
+      "value0"
+    ]
+  ],
+  "ae7bbc4574b4ce25": "L’opération du module a échoué. Réessayez.",
+  "4a20b7d355fa9a84": "La recherche de mises à jour a échoué. Réessayez lorsque le dépôt sera accessible.",
+  "e062a1aa93333a85": [
+    "Dernière vérification : ",
+    [
+      "value0"
+    ]
+  ],
+  "e78a4ea2cff413f5": [
+    "Mettre à jour vers ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3759a9edd89d23fe": [
+    "Arrêté après ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " tentatives échouées. Relancez explicitement pour recommencer."
+  ],
+  "dab72d9d30e05a35": "Copier la clé",
+  "7d5e182467672d61": "Extensions",
+  "ab695998bb31223f": [
+    "Aucun autre environnement connecté n’a ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " installé."
+  ],
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " ne peut pas exécuter cette étape dans cet environnement."
+  ],
+  "a6e13c4822a7e4ce": "Annulé.",
+  "60b330d6c0b5f65c": "Modules complémentaires",
+  "ac5e710e62185dcc": "extensions",
+  "317ad51883d311bc": "github",
+  "8dc4c802173f17ec": "gitlab",
+  "e651c42ec7e0bd88": "installer",
+  "9eeb8987a4a4976c": "mettre à jour",
+  "14aeabb5bff41752": "supprimer",
+  "fc3918978b9ae370": "redémarrer",
+  "461737b7013677e2": "plantage"
 }

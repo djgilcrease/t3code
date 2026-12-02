@@ -24415,5 +24415,94 @@
   "07063441ea51c598": "« Toutes » installe sur les machines connectées au moment où vous appuyez sur Installer. Pour les nouvelles connexions, relancez une installation sur Toutes. Reconnectez les machines en échec et réessayez ci-dessous. Les installations existantes, versions et réglages compris, sont conservées.",
   "509839a29ad79e4f": "Les modules exécutent du code de confiance. Chaque machine vérifie la dernière version stable du dépôt avec ses propres identifiants Git. Les versions peuvent différer. Les données, secrets, réglages et chemins locaux ne sont jamais copiés.",
   "f92a03b2cdb9b634": "Aucune machine connectée.",
-  "98eb98dbb13e1361": "Hors ligne. Reconnectez-vous pour gérer les modules."
+  "98eb98dbb13e1361": "Hors ligne. Reconnectez-vous pour gérer les modules.",
+  "960c340e4677f8d1": "La commande du module a échoué. Réessayez.",
+  "c6071270de0fd993": "Le module n’a pas terminé. Réessayez.",
+  "179b9ff0fd5f1c79": "Extension",
+  "60b330d6c0b5f65c": "Modules complémentaires",
+  "97473a543b0d6051": [
+    "Supprimer ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Afficher ",
+    [
+      "value0"
+    ],
+    " de plus"
+  ],
+  "c43df4cb2b00376b": [
+    "Rechercher dans ",
+    [
+      "value0"
+    ]
+  ],
+  "134f15fef3d90829": "Page suivante",
+  "ae7bbc4574b4ce25": "L’opération du module a échoué. Réessayez.",
+  "4a20b7d355fa9a84": "La recherche de mises à jour a échoué. Réessayez lorsque le dépôt sera accessible.",
+  "e062a1aa93333a85": [
+    "Dernière vérification : ",
+    [
+      "value0"
+    ]
+  ],
+  "cbcd33e1db4868ab": [
+    "Mettre à jour vers ",
+    [
+      "value0"
+    ]
+  ],
+  "4a28b56ab348075e": "Activer",
+  "deac3ea8d60804a3": "Désactiver",
+  "ab6c1a7d8587693a": "Relancer le module",
+  "6e50bd37c5caf556": "Limite de tentatives de redémarrage",
+  "abba0b6db5d0913f": "Enregistrer la limite",
+  "3759a9edd89d23fe": [
+    "Arrêté après ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " tentatives échouées. Relancez explicitement pour recommencer."
+  ],
+  "dab72d9d30e05a35": "Copier la clé",
+  "f59324b2eed851a6": "Masquer la clé",
+  "bc116e803b93b40f": "Choisir une image (64 Kio maximum)",
+  "7d5e182467672d61": "Extensions",
+  "26ae99e654c28a70": "Cette machine",
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " ne peut pas exécuter cette étape dans cet environnement."
+  ],
+  "a6e13c4822a7e4ce": "Annulé.",
+  "acf52e34ddeffb79": [
+    "Aucun autre environnement connecté n’a ",
+    [
+      "value0"
+    ],
+    " installé."
+  ],
+  "8a06a70509b62c79": "Machines des modules",
+  "5a6b59f1dbc24a8e": "Toutes les machines connectées",
+  "8fe1d6b961832f61": "Machine hors ligne",
+  "db9faa27d5e14ca3": "URL du dépôt du module",
+  "bb13948928f4ce11": "Installation…",
+  "433b799491582cb9": "Installer sur Toutes",
+  "3261ced927cc75c7": "Installer sur cette machine",
+  "7fee73b5c77eb527": "Réessayer sur cette machine",
+  "4891c3e07e8f5494": [
+    "Installer les modules sur",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ]
 }

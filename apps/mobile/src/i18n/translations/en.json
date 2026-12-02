@@ -24527,5 +24527,94 @@
   "07063441ea51c598": "All installs on machines connected when you press Install. Newly connected machines need another All install. Reconnect failed machines and retry below. Existing installs keep their versions and settings.",
   "509839a29ad79e4f": "Plugins run trusted code. Each machine verifies its latest stable repository version with its own Git credentials. Versions may differ. Data, secrets, settings, and local paths are never copied.",
   "f92a03b2cdb9b634": "No machines connected.",
-  "98eb98dbb13e1361": "Offline. Reconnect to manage plugins."
+  "98eb98dbb13e1361": "Offline. Reconnect to manage plugins.",
+  "960c340e4677f8d1": "The plugin command failed. Try again.",
+  "c6071270de0fd993": "The plugin did not finish. Try again.",
+  "179b9ff0fd5f1c79": "Extension",
+  "60b330d6c0b5f65c": "Plugins",
+  "97473a543b0d6051": [
+    "Remove ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Show ",
+    [
+      "value0"
+    ],
+    " more"
+  ],
+  "c43df4cb2b00376b": [
+    "Search ",
+    [
+      "value0"
+    ]
+  ],
+  "134f15fef3d90829": "Next page",
+  "ae7bbc4574b4ce25": "The plugin operation failed. Try again.",
+  "4a20b7d355fa9a84": "Update check failed. Try again when the repository is reachable.",
+  "e062a1aa93333a85": [
+    "Last checked ",
+    [
+      "value0"
+    ]
+  ],
+  "cbcd33e1db4868ab": [
+    "Update to ",
+    [
+      "value0"
+    ]
+  ],
+  "4a28b56ab348075e": "Enable",
+  "deac3ea8d60804a3": "Disable",
+  "ab6c1a7d8587693a": "Retry plugin",
+  "6e50bd37c5caf556": "Restart attempt limit",
+  "abba0b6db5d0913f": "Save limit",
+  "3759a9edd89d23fe": [
+    "Stopped after ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " failed attempts. Retry explicitly to start again."
+  ],
+  "dab72d9d30e05a35": "Copy key",
+  "f59324b2eed851a6": "Dismiss key",
+  "bc116e803b93b40f": "Choose image (at most 64 KiB)",
+  "7d5e182467672d61": "Extensions",
+  "26ae99e654c28a70": "This machine",
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " cannot run this step on that environment."
+  ],
+  "a6e13c4822a7e4ce": "Cancelled.",
+  "acf52e34ddeffb79": [
+    "No other connected environment has ",
+    [
+      "value0"
+    ],
+    " installed."
+  ],
+  "8a06a70509b62c79": "Plugin machines",
+  "5a6b59f1dbc24a8e": "All connected machines",
+  "8fe1d6b961832f61": "Offline machine",
+  "db9faa27d5e14ca3": "Plugin repository URL",
+  "bb13948928f4ce11": "Installing…",
+  "433b799491582cb9": "Install on All",
+  "3261ced927cc75c7": "Install on this machine",
+  "7fee73b5c77eb527": "Retry this machine",
+  "4891c3e07e8f5494": [
+    "Installing plugins on",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ]
 }

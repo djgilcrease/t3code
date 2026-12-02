@@ -29970,5 +29970,94 @@
   "07063441ea51c598": "Opcja Wszystkie instaluje wtyczki na komputerach połączonych w chwili naciśnięcia przycisku instalacji. Aby objąć nowo połączone komputery, ponownie użyj tej opcji. Połącz ponownie komputery, na których instalacja się nie powiodła, i ponów próbę poniżej. Istniejące instalacje zachowują swoje wersje i ustawienia.",
   "509839a29ad79e4f": "Wtyczki uruchamiają zaufany kod. Każdy komputer sprawdza najnowszą stabilną wersję z repozytorium, używając własnych poświadczeń Git. Wersje mogą się różnić. Dane, sekrety, ustawienia i ścieżki lokalne nigdy nie są kopiowane.",
   "f92a03b2cdb9b634": "Brak połączonych komputerów.",
-  "98eb98dbb13e1361": "Brak połączenia. Połącz ponownie, aby zarządzać wtyczkami."
+  "98eb98dbb13e1361": "Brak połączenia. Połącz ponownie, aby zarządzać wtyczkami.",
+  "960c340e4677f8d1": "Polecenie wtyczki nie powiodło się. Spróbuj ponownie.",
+  "c6071270de0fd993": "Wtyczka nie zakończyła działania. Spróbuj ponownie.",
+  "179b9ff0fd5f1c79": "Rozszerzenie",
+  "60b330d6c0b5f65c": "Wtyczki",
+  "97473a543b0d6051": [
+    "Usuń ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Pokaż więcej (",
+    [
+      "value0"
+    ],
+    ")"
+  ],
+  "c43df4cb2b00376b": [
+    "Szukaj: ",
+    [
+      "value0"
+    ]
+  ],
+  "134f15fef3d90829": "Następna strona",
+  "ae7bbc4574b4ce25": "Operacja wtyczki nie powiodła się. Spróbuj ponownie.",
+  "4a20b7d355fa9a84": "Sprawdzenie aktualizacji nie powiodło się. Spróbuj ponownie, gdy repozytorium będzie dostępne.",
+  "e062a1aa93333a85": [
+    "Ostatnio sprawdzono: ",
+    [
+      "value0"
+    ]
+  ],
+  "cbcd33e1db4868ab": [
+    "Zaktualizuj do ",
+    [
+      "value0"
+    ]
+  ],
+  "4a28b56ab348075e": "Włącz",
+  "deac3ea8d60804a3": "Wyłącz",
+  "ab6c1a7d8587693a": "Ponów próbę uruchomienia wtyczki",
+  "6e50bd37c5caf556": "Limit prób ponownego uruchomienia",
+  "abba0b6db5d0913f": "Zapisz limit",
+  "3759a9edd89d23fe": [
+    "Zatrzymano. Liczba nieudanych prób: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Aby wznowić działanie, ponów próbę ręcznie."
+  ],
+  "dab72d9d30e05a35": "Kopiuj klucz",
+  "f59324b2eed851a6": "Ukryj klucz",
+  "bc116e803b93b40f": "Wybierz obraz (maksymalnie 64 KiB)",
+  "7d5e182467672d61": "Rozszerzenia",
+  "26ae99e654c28a70": "Ten komputer",
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " nie może wykonać tego kroku w tym środowisku."
+  ],
+  "a6e13c4822a7e4ce": "Anulowano.",
+  "acf52e34ddeffb79": [
+    "W żadnym innym połączonym środowisku nie zainstalowano wtyczki ",
+    [
+      "value0"
+    ],
+    "."
+  ],
+  "8a06a70509b62c79": "Komputery z wtyczką",
+  "5a6b59f1dbc24a8e": "Wszystkie połączone komputery",
+  "8fe1d6b961832f61": "Komputer bez połączenia",
+  "db9faa27d5e14ca3": "Adres URL repozytorium wtyczki",
+  "bb13948928f4ce11": "Instalowanie…",
+  "433b799491582cb9": "Zainstaluj na wszystkich",
+  "3261ced927cc75c7": "Zainstaluj na tym komputerze",
+  "7fee73b5c77eb527": "Ponów próbę na tym komputerze",
+  "4891c3e07e8f5494": [
+    "Instalowanie wtyczek na ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ]
 }

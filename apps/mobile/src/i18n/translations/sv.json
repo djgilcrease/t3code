@@ -24508,5 +24508,94 @@
   "07063441ea51c598": "Alla installerar på datorer som är anslutna när du trycker på Installera. Datorer som ansluts senare behöver en ny installation med Alla. Anslut datorer där installationen misslyckades igen och försök nedan. Befintliga installationer, inklusive versioner och inställningar, behålls.",
   "509839a29ad79e4f": "Insticksprogram kör betrodd kod. Varje dator verifierar den senaste stabila arkivversionen med sina egna Git-inloggningsuppgifter. Versionerna kan skilja sig åt. Data, hemligheter, inställningar och lokala sökvägar kopieras aldrig.",
   "f92a03b2cdb9b634": "Inga datorer anslutna.",
-  "98eb98dbb13e1361": "Offline. Anslut igen för att hantera insticksprogram."
+  "98eb98dbb13e1361": "Offline. Anslut igen för att hantera insticksprogram.",
+  "960c340e4677f8d1": "Insticksprogrammets kommando misslyckades. Försök igen.",
+  "c6071270de0fd993": "Insticksprogrammet slutfördes inte. Försök igen.",
+  "179b9ff0fd5f1c79": "Tillägg",
+  "60b330d6c0b5f65c": "Insticksprogram",
+  "97473a543b0d6051": [
+    "Ta bort ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Visa ",
+    [
+      "value0"
+    ],
+    " till"
+  ],
+  "c43df4cb2b00376b": [
+    "Sök i ",
+    [
+      "value0"
+    ]
+  ],
+  "134f15fef3d90829": "Nästa sida",
+  "ae7bbc4574b4ce25": "Insticksprogrammets åtgärd misslyckades. Försök igen.",
+  "4a20b7d355fa9a84": "Sökningen efter uppdateringar misslyckades. Försök igen när arkivet är tillgängligt.",
+  "e062a1aa93333a85": [
+    "Senast kontrollerat: ",
+    [
+      "value0"
+    ]
+  ],
+  "cbcd33e1db4868ab": [
+    "Uppdatera till ",
+    [
+      "value0"
+    ]
+  ],
+  "4a28b56ab348075e": "Aktivera",
+  "deac3ea8d60804a3": "Inaktivera",
+  "ab6c1a7d8587693a": "Försök med insticksprogrammet igen",
+  "6e50bd37c5caf556": "Gräns för omstartsförsök",
+  "abba0b6db5d0913f": "Spara gräns",
+  "3759a9edd89d23fe": [
+    "Stoppat efter ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " misslyckade försök. Försök uttryckligen igen för att starta om."
+  ],
+  "dab72d9d30e05a35": "Kopiera nyckel",
+  "f59324b2eed851a6": "Dölj nyckel",
+  "bc116e803b93b40f": "Välj bild (högst 64 KiB)",
+  "7d5e182467672d61": "Tillägg",
+  "26ae99e654c28a70": "Den här datorn",
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " kan inte köra det här steget i den miljön."
+  ],
+  "a6e13c4822a7e4ce": "Avbrutet.",
+  "acf52e34ddeffb79": [
+    "Ingen annan ansluten miljö har ",
+    [
+      "value0"
+    ],
+    " installerat."
+  ],
+  "8a06a70509b62c79": "Insticksprogrammens datorer",
+  "5a6b59f1dbc24a8e": "Alla anslutna datorer",
+  "8fe1d6b961832f61": "Dator offline",
+  "db9faa27d5e14ca3": "Insticksprogrammets arkiv-URL",
+  "bb13948928f4ce11": "Installerar…",
+  "433b799491582cb9": "Installera på Alla",
+  "3261ced927cc75c7": "Installera på den här datorn",
+  "7fee73b5c77eb527": "Försök med den här datorn igen",
+  "4891c3e07e8f5494": [
+    "Installera insticksprogram på",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ]
 }

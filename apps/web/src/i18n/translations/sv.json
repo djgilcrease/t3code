@@ -16417,7 +16417,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "på datorn som öppnade den här sidan"]
+      "c": [
+        " ",
+        "på datorn som öppnade den här sidan"
+      ]
     }
   ],
   "d45fa27e38818ed1": [
@@ -16428,7 +16431,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· den som kör den får den här åtkomsten"]
+      "c": [
+        " ",
+        "· den som kör den får den här åtkomsten"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
@@ -38777,5 +38783,78 @@
   "a5b6a6a68d78abdc": "uppdatera",
   "d13e8d51c8e3627c": "ta bort",
   "3c1e19e9f1d6c33c": "starta om",
-  "574cb3631c2a2860": "krasch"
+  "574cb3631c2a2860": "krasch",
+  "960c340e4677f8d1": "Insticksprogrammets kommando misslyckades. Försök igen.",
+  "c6071270de0fd993": "Insticksprogrammet slutfördes inte. Försök igen.",
+  "e31fe3b76c386aef": "Installera insticksprogram",
+  "433b799491582cb9": "Installera på Alla",
+  "3261ced927cc75c7": "Installera på den här datorn",
+  "97473a543b0d6051": [
+    "Ta bort ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Visa ",
+    [
+      "value0"
+    ],
+    " till"
+  ],
+  "c43df4cb2b00376b": [
+    "Sök i ",
+    [
+      "value0"
+    ]
+  ],
+  "ae7bbc4574b4ce25": "Insticksprogrammets åtgärd misslyckades. Försök igen.",
+  "4a20b7d355fa9a84": "Sökningen efter uppdateringar misslyckades. Försök igen när arkivet är tillgängligt.",
+  "e062a1aa93333a85": [
+    "Senast kontrollerat: ",
+    [
+      "value0"
+    ]
+  ],
+  "e78a4ea2cff413f5": [
+    "Uppdatera till ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3759a9edd89d23fe": [
+    "Stoppat efter ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " misslyckade försök. Försök uttryckligen igen för att starta om."
+  ],
+  "dab72d9d30e05a35": "Kopiera nyckel",
+  "7d5e182467672d61": "Tillägg",
+  "ab695998bb31223f": [
+    "Ingen annan ansluten miljö har ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " installerat."
+  ],
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " kan inte köra det här steget i den miljön."
+  ],
+  "a6e13c4822a7e4ce": "Avbrutet.",
+  "60b330d6c0b5f65c": "Insticksprogram",
+  "ac5e710e62185dcc": "tillägg",
+  "317ad51883d311bc": "github",
+  "8dc4c802173f17ec": "gitlab",
+  "e651c42ec7e0bd88": "installera",
+  "9eeb8987a4a4976c": "uppdatera",
+  "14aeabb5bff41752": "ta bort",
+  "fc3918978b9ae370": "starta om",
+  "461737b7013677e2": "krasch"
 }

@@ -16455,7 +16455,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "en el ordenador que abrió esta página"]
+      "c": [
+        " ",
+        "en el ordenador que abrió esta página"
+      ]
     }
   ],
   "d45fa27e38818ed1": [
@@ -16466,7 +16469,10 @@
     {
       "t": "span",
       "i": 2,
-      "c": [" ", "· quien lo ejecute obtiene este acceso"]
+      "c": [
+        " ",
+        "· quien lo ejecute obtiene este acceso"
+      ]
     }
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
@@ -38870,5 +38876,78 @@
   "a5b6a6a68d78abdc": "actualizar",
   "d13e8d51c8e3627c": "eliminar",
   "3c1e19e9f1d6c33c": "reiniciar",
-  "574cb3631c2a2860": "fallo"
+  "574cb3631c2a2860": "fallo",
+  "960c340e4677f8d1": "El comando del complemento falló. Vuelve a intentarlo.",
+  "c6071270de0fd993": "El complemento no terminó. Vuelve a intentarlo.",
+  "e31fe3b76c386aef": "Instalar complemento",
+  "433b799491582cb9": "Instalar en Todos",
+  "3261ced927cc75c7": "Instalar en este equipo",
+  "97473a543b0d6051": [
+    "Eliminar ",
+    [
+      "value0"
+    ]
+  ],
+  "267a0f3a3bfbd4eb": [
+    "Mostrar ",
+    [
+      "value0"
+    ],
+    " más"
+  ],
+  "c43df4cb2b00376b": [
+    "Buscar en ",
+    [
+      "value0"
+    ]
+  ],
+  "ae7bbc4574b4ce25": "La operación del complemento falló. Vuelve a intentarlo.",
+  "4a20b7d355fa9a84": "Falló la búsqueda de actualizaciones. Reinténtalo cuando el repositorio esté accesible.",
+  "e062a1aa93333a85": [
+    "Última comprobación: ",
+    [
+      "value0"
+    ]
+  ],
+  "e78a4ea2cff413f5": [
+    "Actualizar a ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3759a9edd89d23fe": [
+    "Detenido tras ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " intentos fallidos. Vuelve a intentarlo explícitamente para reiniciar."
+  ],
+  "dab72d9d30e05a35": "Copiar clave",
+  "7d5e182467672d61": "Extensiones",
+  "ab695998bb31223f": [
+    "Ningún otro entorno conectado tiene ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " instalado."
+  ],
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " no puede ejecutar este paso en ese entorno."
+  ],
+  "a6e13c4822a7e4ce": "Cancelado.",
+  "60b330d6c0b5f65c": "Complementos",
+  "ac5e710e62185dcc": "extensiones",
+  "317ad51883d311bc": "github",
+  "8dc4c802173f17ec": "gitlab",
+  "e651c42ec7e0bd88": "instalar",
+  "9eeb8987a4a4976c": "actualizar",
+  "14aeabb5bff41752": "eliminar",
+  "fc3918978b9ae370": "reiniciar",
+  "461737b7013677e2": "fallo"
 }

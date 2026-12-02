@@ -24444,5 +24444,93 @@
   "07063441ea51c598": "„Alle“ installiert auf den Rechnern, die beim Drücken von „Installieren“ verbunden sind. Für später verbundene Rechner müssen Sie erneut „Alle“ wählen. Verbinden Sie fehlgeschlagene Rechner erneut und versuchen Sie es unten noch einmal. Vorhandene Installationen einschließlich Versionen und Einstellungen bleiben erhalten.",
   "509839a29ad79e4f": "Plugins führen vertrauenswürdigen Code aus. Jeder Rechner prüft die neueste stabile Repository-Version mit seinen eigenen Git-Zugangsdaten. Versionen können abweichen. Daten, Geheimnisse, Einstellungen und lokale Pfade werden niemals kopiert.",
   "f92a03b2cdb9b634": "Keine Rechner verbunden.",
-  "98eb98dbb13e1361": "Offline. Zum Verwalten der Plugins erneut verbinden."
+  "98eb98dbb13e1361": "Offline. Zum Verwalten der Plugins erneut verbinden.",
+  "960c340e4677f8d1": "Der Plugin-Befehl ist fehlgeschlagen. Versuchen Sie es erneut.",
+  "c6071270de0fd993": "Das Plugin wurde nicht fertig. Versuchen Sie es erneut.",
+  "179b9ff0fd5f1c79": "Erweiterung",
+  "60b330d6c0b5f65c": "Plugins",
+  "97473a543b0d6051": [
+    [
+      "value0"
+    ],
+    " entfernen"
+  ],
+  "267a0f3a3bfbd4eb": [
+    [
+      "value0"
+    ],
+    " weitere anzeigen"
+  ],
+  "c43df4cb2b00376b": [
+    [
+      "value0"
+    ],
+    " durchsuchen"
+  ],
+  "134f15fef3d90829": "Nächste Seite",
+  "ae7bbc4574b4ce25": "Die Plugin-Aktion ist fehlgeschlagen. Versuchen Sie es erneut.",
+  "4a20b7d355fa9a84": "Die Update-Prüfung ist fehlgeschlagen. Versuchen Sie es erneut, wenn das Repository erreichbar ist.",
+  "e062a1aa93333a85": [
+    "Zuletzt geprüft: ",
+    [
+      "value0"
+    ]
+  ],
+  "cbcd33e1db4868ab": [
+    "Aktualisieren auf ",
+    [
+      "value0"
+    ]
+  ],
+  "4a28b56ab348075e": "Aktivieren",
+  "deac3ea8d60804a3": "Deaktivieren",
+  "ab6c1a7d8587693a": "Plugin erneut versuchen",
+  "6e50bd37c5caf556": "Höchstzahl der Neustartversuche",
+  "abba0b6db5d0913f": "Limit speichern",
+  "3759a9edd89d23fe": [
+    "Nach ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " fehlgeschlagenen Versuchen gestoppt. Zum Neustarten ausdrücklich erneut versuchen."
+  ],
+  "dab72d9d30e05a35": "Schlüssel kopieren",
+  "f59324b2eed851a6": "Schlüssel ausblenden",
+  "bc116e803b93b40f": "Bild auswählen (höchstens 64 KiB)",
+  "7d5e182467672d61": "Erweiterungen",
+  "26ae99e654c28a70": "Dieser Rechner",
+  "fd7f43b30231c5c6": [
+    [
+      "value0"
+    ],
+    " kann diesen Schritt in dieser Umgebung nicht ausführen."
+  ],
+  "a6e13c4822a7e4ce": "Abgebrochen.",
+  "acf52e34ddeffb79": [
+    "In keiner anderen verbundenen Umgebung ist ",
+    [
+      "value0"
+    ],
+    " installiert."
+  ],
+  "8a06a70509b62c79": "Plugin-Rechner",
+  "5a6b59f1dbc24a8e": "Alle verbundenen Rechner",
+  "8fe1d6b961832f61": "Rechner offline",
+  "db9faa27d5e14ca3": "Plugin-Repository-URL",
+  "bb13948928f4ce11": "Wird installiert…",
+  "433b799491582cb9": "Auf allen installieren",
+  "3261ced927cc75c7": "Auf diesem Rechner installieren",
+  "7fee73b5c77eb527": "Diesen Rechner erneut versuchen",
+  "4891c3e07e8f5494": [
+    "Plugins installieren auf",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ]
 }
