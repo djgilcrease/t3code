@@ -216,9 +216,7 @@ function PluginPanel({
         if (outcome._tag === "Failure" && !isAtomCommandInterrupted(outcome)) {
           const failure = squashAtomCommandFailure(outcome);
           setError(
-            failure instanceof Error
-              ? failure.message
-              : gt("The plugin command failed. Try again."),
+            failure instanceof Error ? failure.message : gt`The plugin command failed. Try again.`,
           );
         }
         registry.refresh(query);
@@ -258,7 +256,7 @@ function PluginPanel({
             registry.refresh(query);
           }}
         >
-          {page ? gt("Back") : gt("Refresh")}
+          {page ? gt`Back` : gt`Refresh`}
         </Button>
       </div>
       {notice && <p role={notice.tone === "danger" ? "alert" : "status"}>{notice.text}</p>}
@@ -287,7 +285,7 @@ function PluginPanel({
                   .catch(() => setCopied(false))
               }
             >
-              {copied ? gt("Copied") : gt("Copy key")}
+              {copied ? gt`Copied` : gt`Copy key`}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setSecret(null)}>
               <T>Dismiss key</T>
@@ -653,8 +651,8 @@ function PluginCollection({
   return (
     <div className="space-y-2">
       <Input
-        aria-label={gt("Search {value0}", { value0: block.label })}
-        placeholder={gt("Search {value0}", { value0: block.label })}
+        aria-label={gt`Search ${{ value0: block.label }}`}
+        placeholder={gt`Search ${{ value0: block.label }}`}
         value={search}
         onChange={(e) => {
           setSearch(e.target.value);

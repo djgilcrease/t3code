@@ -98,7 +98,7 @@ export function PluginThreadRows({
     <ListSection
       title={
         environments.find((environment) => environment.environmentId === environmentId)?.label ??
-        gt("This machine")
+        gt`This machine`
       }
     >
       {panels.map(({ plugin, view }) => (
@@ -113,7 +113,7 @@ export function PluginThreadRows({
             view.presentation === "dialog" ? (
               <Modal visible animationType="slide" onRequestClose={() => setExpanded(null)}>
                 <SafeAreaView className="flex-1 bg-background">
-                  <MaterialButton label={gt("Close")} onPress={() => setExpanded(null)} />
+                  <MaterialButton label={gt`Close`} onPress={() => setExpanded(null)} />
                   <ScrollView>
                     <PluginPanels
                       key={threadId}
@@ -190,7 +190,7 @@ function PluginThreadView({
     if (!command)
       return {
         ok: false,
-        message: gt("{value0} cannot run this step on that environment.", { value0: plugin.name }),
+        message: gt`${{ value0: plugin.name }} cannot run this step on that environment.`,
       };
     const outcome = await execute({
       environmentId: target,
@@ -202,7 +202,7 @@ function PluginThreadView({
       },
     });
     if (outcome._tag === "Success") return { ok: true, value: outcome.value };
-    if (isAtomCommandInterrupted(outcome)) return { ok: false, message: gt("Cancelled.") };
+    if (isAtomCommandInterrupted(outcome)) return { ok: false, message: gt`Cancelled.` };
     const failure = squashAtomCommandFailure(outcome);
     return { ok: false, message: failure instanceof Error ? failure.message : null };
   };
@@ -228,10 +228,10 @@ function PluginThreadView({
         notice.text,
         target
           ? [
-              { text: gt("Close"), style: "cancel" },
-              { text: gt("Open thread"), onPress: () => openThread(target) },
+              { text: gt`Close`, style: "cancel" },
+              { text: gt`Open thread`, onPress: () => openThread(target) },
             ]
-          : [{ text: gt("OK") }],
+          : [{ text: gt`OK` }],
       );
     });
   };
@@ -241,7 +241,7 @@ function PluginThreadView({
       Dialog.confirm({
         title: action.label.replace(/(…|\.\.\.)$/u, ""),
         message: action.confirm,
-        confirmText: gt("Continue"),
+        confirmText: gt`Continue`,
         onConfirm: () => start(action, destination),
         onCancel: () => setRun(null),
       });
@@ -369,9 +369,7 @@ function Destinations({
       {destinations.length === 0 ? (
         <View className="bg-grouped-card">
           <ListRowLayout
-            label={gt("No other connected environment has {value0} installed.", {
-              value0: plugin.name,
-            })}
+            label={gt`No other connected environment has ${{ value0: plugin.name }} installed.`}
             disabled
           />
         </View>
@@ -391,7 +389,7 @@ function Destinations({
           />
         ))
       )}
-      <ListRow icon="xmark" label={gt("Cancel")} onPress={onCancel} />
+      <ListRow icon="xmark" label={gt`Cancel`} onPress={onCancel} />
     </View>
   );
 }

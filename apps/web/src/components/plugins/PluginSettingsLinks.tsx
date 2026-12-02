@@ -51,7 +51,7 @@ export function PluginSettingsLinks({
   );
   if (visible.length === 0) return null;
   return (
-    <section aria-label={gt("Extensions")} className="flex flex-col gap-1 px-2">
+    <section aria-label={gt`Extensions`} className="flex flex-col gap-1 px-2">
       <h3
         className={`px-2 text-xs text-sidebar-muted-foreground ${compact ? "max-md:sr-only" : ""}`}
       >
