@@ -18,7 +18,7 @@ import {
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
 import { migrationManifest, runMigrations } from "./Migrations.ts";
-import notificationJournal from "./Migrations/126_NotificationJournal.ts";
+import notificationJournal from "./Migrations/127_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = Math.max(...migrationManifest.map(([id]) => id)) + 1;
@@ -80,7 +80,7 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
-  it.effect.each([81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122])(
+  it.effect.each([81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126])(
     "upgrades the published notification journal at id %s without losing events",
     (id) =>
       Effect.gen(function* () {
@@ -150,6 +150,17 @@ describe("runMigrations", () => {
         assert.isTrue(
           (yield* sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'workflow_opened_run_receipts'`)
             .length === 1,
+        );
+        const scheduledColumns = yield* sql<{
+          readonly name: string;
+        }>`PRAGMA table_info(scheduled_tasks)`;
+        assert.include(
+          scheduledColumns.map((column) => column.name),
+          "pending_outcome_thread_id",
+        );
+        assert.include(
+          scheduledColumns.map((column) => column.name),
+          "pending_outcome_message_id",
         );
         const events = yield* sql`SELECT event_id, payload_json FROM notification_journal`;
         assert.deepStrictEqual(events, [{ event_id: "retained", payload_json: "{}" }]);
