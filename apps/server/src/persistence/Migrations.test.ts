@@ -42,7 +42,7 @@ describe("runMigrations", () => {
   it.effect("adds explicit grouping after peer-link reachability errors", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 125 });
+      yield* runMigrations({ toMigrationInclusive: 126 });
       const before = yield* history;
       yield* sql`
         INSERT INTO projection_projects
@@ -50,8 +50,8 @@ describe("runMigrations", () => {
         VALUES ('sdk-project', 'SDK', 1, '/work/sdk', '[]', '2026-10-27', '2026-10-28', '2026-10-27', '2026-10-28')
       `;
 
-      assert.deepStrictEqual(yield* runMigrations(), [[126, "ProjectGroupingIdentity"]]);
-      assert.deepStrictEqual(yield* history, [...before, [126, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* runMigrations(), [[127, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* history, [...before, [127, "ProjectGroupingIdentity"]]);
       assert.deepStrictEqual(
         yield* sql`SELECT project_id, title, has_custom_title, workspace_root, pinned_at, archived_at, grouping_identity FROM projection_projects`,
         [
@@ -80,32 +80,34 @@ describe("runMigrations", () => {
   );
 
   it.effect("upgrades published fork grouping without losing project identity", () =>
-    Effect.forEach([81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123], (groupingId) =>
-      Effect.gen(function* () {
-        const sql = yield* SqlClient.SqlClient;
-        yield* runMigrations({ toMigrationInclusive: groupingId - 1 });
-        yield* sql`ALTER TABLE projection_projects ADD COLUMN grouping_identity TEXT`;
-        yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (${groupingId}, 'ProjectGroupingIdentity')`;
-        yield* sql`INSERT INTO projection_projects
+    Effect.forEach(
+      [81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123, 126],
+      (groupingId) =>
+        Effect.gen(function* () {
+          const sql = yield* SqlClient.SqlClient;
+          yield* runMigrations({ toMigrationInclusive: groupingId - 1 });
+          yield* sql`ALTER TABLE projection_projects ADD COLUMN grouping_identity TEXT`;
+          yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (${groupingId}, 'ProjectGroupingIdentity')`;
+          yield* sql`INSERT INTO projection_projects
         (project_id, title, workspace_root, scripts_json, created_at, updated_at, grouping_identity)
         VALUES ('existing-copy', 'SDK', '/work/sdk', '[]', '2026-10-27', '2026-10-28', 'shared-sdk')`;
-        assert.deepStrictEqual(
-          yield* runMigrations(),
-          migrationManifest.filter(([id]) => id >= groupingId),
-        );
-        assert.deepStrictEqual(yield* history, migrationManifest);
-        assert.deepStrictEqual(
-          yield* sql`SELECT project_id, workspace_root, grouping_identity FROM projection_projects`,
-          [
-            {
-              project_id: "existing-copy",
-              workspace_root: "/work/sdk",
-              grouping_identity: "shared-sdk",
-            },
-          ],
-        );
-        assert.deepStrictEqual(yield* runMigrations(), []);
-      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+          assert.deepStrictEqual(
+            yield* runMigrations(),
+            migrationManifest.filter(([id]) => id >= groupingId),
+          );
+          assert.deepStrictEqual(yield* history, migrationManifest);
+          assert.deepStrictEqual(
+            yield* sql`SELECT project_id, workspace_root, grouping_identity FROM projection_projects`,
+            [
+              {
+                project_id: "existing-copy",
+                workspace_root: "/work/sdk",
+                grouping_identity: "shared-sdk",
+              },
+            ],
+          );
+          assert.deepStrictEqual(yield* runMigrations(), []);
+        }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
     ),
   );
 
