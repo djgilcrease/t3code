@@ -7,6 +7,15 @@ const mocks = vi.hoisted(() => ({
   setPinnedSpy: vi.fn<(input: { environmentId: EnvironmentId; pinned: boolean }) => void>(),
 }));
 
+vi.mock(import("~/state/plugins"), async () => {
+  const { Atom } = await import("effect/reactivity");
+  return {
+    pluginCatalogsAtom: Atom.make([]),
+    managedPluginEnvironmentsAtom: Atom.make([]),
+    pluginStatusByEnvironmentAtom: Atom.make(new Map()),
+  };
+});
+
 vi.mock(import("~/state/server"), async () => {
   const { Atom } = await import("effect/reactivity");
   return {
