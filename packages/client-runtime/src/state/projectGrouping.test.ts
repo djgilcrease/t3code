@@ -7,10 +7,10 @@ import { chooseLoadBalancedEnvironment } from "../load-balancing.ts";
 import {
   buildProjectGroups,
   derivePhysicalProjectKey,
+  deriveLogicalProjectKeyFromSettings,
   resolveGroupDefaultProject,
   resolveScratchProjectScopeKey,
   resolveProjectGroup,
-  sortProjectsByGroupOrder,
   type ProjectGroupingSettings,
 } from "./projectGrouping.ts";
 
