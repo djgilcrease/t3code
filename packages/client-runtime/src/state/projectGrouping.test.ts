@@ -13,10 +13,10 @@ import {
   derivePhysicalProjectKey,
   isRepositoryRootProject,
   isSubfolderOfRepositoryGroup,
+  deriveLogicalProjectKeyFromSettings,
   resolveGroupDefaultProject,
   resolveScratchProjectScopeKey,
   resolveProjectGroup,
-  sortProjectsByGroupOrder,
   type ProjectGroupingSettings,
 } from "./projectGrouping.ts";
 
