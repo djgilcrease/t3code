@@ -147,7 +147,7 @@ import Migration0133 from "./Migrations/133_StripStoredToolOutputImageBytes.ts";
 import Migration0134 from "./Migrations/134_RefreshLinkLabelSearchText.ts";
 import Migration0135 from "./Migrations/135_ScheduledTaskGateScript.ts";
 
-import PluginJournal from "./Migrations/128_NotificationJournal.ts";
+import PluginJournal from "./Migrations/134_NotificationJournal.ts";
 
 const migrationEntries = [
   [1, "OrchestrationEvents", Migration0001],
@@ -344,7 +344,8 @@ export function reconciledPluginMigrationHistory(
         row.id === 121 ||
         row.id === 122 ||
         row.id === 126 ||
-        row.id === 127),
+        row.id === 127 ||
+        row.id === 128),
   );
   if (!journal || journal.id !== latestId) return recorded;
   const replacement = migrationManifest.find(([id]) => id === journal.id);
@@ -414,7 +415,8 @@ const reconcileNotificationJournal = Effect.fn("reconcileNotificationJournal")(f
             row.id === 121 ||
             row.id === 122 ||
             row.id === 126 ||
-            row.id === 127),
+            row.id === 127 ||
+            row.id === 128),
       );
       if (
         !journal ||
@@ -461,7 +463,9 @@ const reconcileNotificationJournal = Effect.fn("reconcileNotificationJournal")(f
                                       ? Migration0122
                                       : journal.id === 126
                                         ? Migration0126
-                                        : Migration0127;
+                                        : journal.id === 127
+                                          ? Migration0127
+                                          : Migration0128;
       yield* sql`UPDATE effect_sql_migrations SET name = ${replacement} WHERE migration_id = ${journal.id}`;
       return [[journal.id, replacement] as const];
     }),

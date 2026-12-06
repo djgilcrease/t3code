@@ -13,7 +13,6 @@ import { ComposerContextLabel } from "./ComposerContextLabel";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { m as resolveMessage } from "../i18n/messages";
-import { useAtomValue } from "@effect/atom-react";
 import { pluginCatalogsAtom } from "../state/plugins";
 import type { PluginInput, EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { FolderGit2Icon, FolderGitIcon, FolderIcon, PlusIcon, ScaleIcon } from "lucide-react";
@@ -273,7 +272,9 @@ const RunContextSelector = memo(function RunContextSelector({
         : resolveCurrentWorkspaceLabel(activeWorktreePath, m);
   const isPanel = displayMode === "panel";
   const workspaceModesLocked = envModeLocked || !offersWorkspaceModes;
-  const isLocked = envLocked || (workspaceModesLocked && (!isPanel || !showEnvironmentPicker) && launchers.length === 0);
+  const isLocked =
+    envLocked ||
+    (workspaceModesLocked && (!isPanel || !showEnvironmentPicker) && launchers.length === 0);
   const workspacePath =
     forceNewWorktree || (effectiveEnvMode === "worktree" && !activeWorktreePath)
       ? null
@@ -358,122 +359,126 @@ const RunContextSelector = memo(function RunContextSelector({
 
   return (
     <>
-    <Menu open={menuOpen} onOpenChange={setMenuOpen}>
-      <MenuTrigger
-        render={isPanel ? <ThreadDetailsControl part="select" /> : <ComposerControl size="xs" />}
-        className={isPanel ? undefined : "min-w-0 max-w-[48%] flex-initial justify-start"}
-        onContextMenu={handleContextMenu}
-        onMouseDownCapture={
-          isPanel
-            ? (event) => {
-                if (event.button !== 0 || event.ctrlKey) event.stopPropagation();
-              }
-            : undefined
-        }
-        aria-label={
-          isPanel
-            ? gt`Run context: ${{
-                context: [autoEnvironmentLabel ?? activeEnvironment?.label, workspaceLabel]
-                  .filter(Boolean)
-                  .join(", "),
-              }}`
-            : undefined
-        }
-        data-composer-context-control
-        data-composer-shortcut={[
-          showEnvironmentPicker && !envLocked ? "composer.host" : "",
-          !workspaceModesLocked ? "composer.workspace" : "",
-        ].join(" ")}
-      >
-        {triggerContent}
-      </MenuTrigger>
-      <MenuPopup
-        align="start"
-        side={isPanel ? "bottom" : "top"}
-        className={
-          isPanel
-            ? "w-(--anchor-width)"
-            : previousWorktreeLabel
-              ? "w-[min(21rem,calc(100vw-2rem))]"
+      <Menu open={menuOpen} onOpenChange={setMenuOpen}>
+        <MenuTrigger
+          render={isPanel ? <ThreadDetailsControl part="select" /> : <ComposerControl size="xs" />}
+          className={isPanel ? undefined : "min-w-0 max-w-[48%] flex-initial justify-start"}
+          onContextMenu={handleContextMenu}
+          onMouseDownCapture={
+            isPanel
+              ? (event) => {
+                  if (event.button !== 0 || event.ctrlKey) event.stopPropagation();
+                }
               : undefined
-        }
-        onKeyDown={(event) =>
-          handleHighlightedPinKeyDown(
-            event,
-            keybindings,
-            orderedEnvironments,
-            (env) => env.environmentId,
-            (env) => setEnvironmentPinned(env.environmentId, !env.pinned),
-          )
-        }
-        {...(!isPanel ? composerFloatingLayerProps : {})}
-      >
-        {availableEnvironments &&
+          }
+          aria-label={
+            isPanel
+              ? gt`Run context: ${{
+                  context: [autoEnvironmentLabel ?? activeEnvironment?.label, workspaceLabel]
+                    .filter(Boolean)
+                    .join(", "),
+                }}`
+              : undefined
+          }
+          data-composer-context-control
+          data-composer-shortcut={[
+            showEnvironmentPicker && !envLocked ? "composer.host" : "",
+            !workspaceModesLocked ? "composer.workspace" : "",
+          ].join(" ")}
+        >
+          {triggerContent}
+        </MenuTrigger>
+        <MenuPopup
+          align="start"
+          side={isPanel ? "bottom" : "top"}
+          className={
+            isPanel
+              ? "w-(--anchor-width)"
+              : previousWorktreeLabel
+                ? "w-[min(21rem,calc(100vw-2rem))]"
+                : undefined
+          }
+          onKeyDown={(event) =>
+            handleHighlightedPinKeyDown(
+              event,
+              keybindings,
+              orderedEnvironments,
+              (env) => env.environmentId,
+              (env) => setEnvironmentPinned(env.environmentId, !env.pinned),
+            )
+          }
+          {...(!isPanel ? composerFloatingLayerProps : {})}
+        >
+          {availableEnvironments &&
           ((showEnvironmentPicker && onEnvironmentChange) ||
             addTargets.length > 0 ||
             launchers.length > 0) ? (
-          <>
-            <MenuGroup>
-              <MenuGroupLabel>
-                <T>Run on</T>
-              </MenuGroupLabel>
-              <MenuRadioGroup
-                value={autoEnvironmentLabel ? "auto" : environmentId}
-                onValueChange={(value) =>
-                  value === "auto"
-                    ? onAutoEnvironment?.()
-                    : onEnvironmentChange?.(value as EnvironmentId)
-                }
-              >
-                {onAutoEnvironment && (
-                  <MenuRadioItem
-                    value="auto"
-                    disabled={envLocked}
-                    closeOnClick
-                    onClick={() => {
-                      if (autoEnvironmentLabel) onAutoEnvironment?.();
-                    }}
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <ScaleIcon className="size-3" aria-hidden="true" />
-                      <span className="min-w-0 truncate">
-                        {autoEnvironmentLabel ?? gt`Auto balance`}
-                      </span>
-                    </span>
-                  </MenuRadioItem>
-                )}
-                {orderedEnvironments.map((env, index) => {
-                  const showPinnedBreak = isPinnedSectionBoundary(
-                    orderedEnvironments,
-                    index,
-                    (candidate) => candidate.pinned === true,
-                  );
-                  return (
-                    <Fragment key={env.environmentId}>
-                      {showPinnedBreak ? <MenuSeparator /> : null}
-                      <MenuRadioItem
-                        data-pin-item-id={env.environmentId}
-                        disabled={
-                          envLocked || (!onEnvironmentChange && env.environmentId !== environmentId)
-                        }
-                        value={env.environmentId}
-                        closeOnClick
-                      >
-                        <span className="flex w-full min-w-0 items-center gap-1.5">
-                          <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
-                          <span className="min-w-0 flex-1 truncate">{env.label}</span>
-                          <ProjectPinButton
-                            name={env.label}
-                            pinned={env.pinned === true}
-                            shortcutLabel={pinShortcutLabel}
-                            onToggle={() => setEnvironmentPinned(env.environmentId, !env.pinned)}
-                          />
+            <>
+              <MenuGroup>
+                <MenuGroupLabel>
+                  <T>Run on</T>
+                </MenuGroupLabel>
+                <MenuRadioGroup
+                  value={autoEnvironmentLabel ? "auto" : environmentId}
+                  onValueChange={(value) =>
+                    value === "auto"
+                      ? onAutoEnvironment?.()
+                      : onEnvironmentChange?.(value as EnvironmentId)
+                  }
+                >
+                  {onAutoEnvironment && (
+                    <MenuRadioItem
+                      value="auto"
+                      disabled={envLocked}
+                      closeOnClick
+                      onClick={() => {
+                        if (autoEnvironmentLabel) onAutoEnvironment?.();
+                      }}
+                    >
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <ScaleIcon className="size-3" aria-hidden="true" />
+                        <span className="min-w-0 truncate">
+                          {autoEnvironmentLabel ?? gt`Auto balance`}
                         </span>
-                      </MenuRadioItem>
-                    </Fragment>
-                  );
-                })}
-              </MenuRadioGroup>
+                      </span>
+                    </MenuRadioItem>
+                  )}
+                  {orderedEnvironments.map((env, index) => {
+                    const showPinnedBreak = isPinnedSectionBoundary(
+                      orderedEnvironments,
+                      index,
+                      (candidate) => candidate.pinned === true,
+                    );
+                    return (
+                      <Fragment key={env.environmentId}>
+                        {showPinnedBreak ? <MenuSeparator /> : null}
+                        <MenuRadioItem
+                          data-pin-item-id={env.environmentId}
+                          disabled={
+                            envLocked ||
+                            (!onEnvironmentChange && env.environmentId !== environmentId)
+                          }
+                          value={env.environmentId}
+                          closeOnClick
+                        >
+                          <span className="flex w-full min-w-0 items-center gap-1.5">
+                            <EnvironmentMachineIcon
+                              kind={env.machine}
+                              className="size-3 shrink-0"
+                            />
+                            <span className="min-w-0 flex-1 truncate">{env.label}</span>
+                            <ProjectPinButton
+                              name={env.label}
+                              pinned={env.pinned === true}
+                              shortcutLabel={pinShortcutLabel}
+                              onToggle={() => setEnvironmentPinned(env.environmentId, !env.pinned)}
+                            />
+                          </span>
+                        </MenuRadioItem>
+                      </Fragment>
+                    );
+                  })}
+                </MenuRadioGroup>
                 {launchers.map((launcher) => (
                   <MenuItem
                     key={`${launcher.pluginId}:${launcher.viewId}`}
@@ -489,80 +494,80 @@ const RunContextSelector = memo(function RunContextSelector({
                     {launcher.title}
                   </MenuItem>
                 ))}
-              {addTargets.length > 0 ? (
-                <MenuSub>
-                  <MenuSubTrigger>
-                    <span className={ADD_TO_MACHINE_LABEL_CLASS}>
-                      <PlusIcon className="size-3" />
-                      <span className="min-w-0 truncate">
-                        <T>Add to another machine</T>
-                      </span>
-                    </span>
-                  </MenuSubTrigger>
-                  <MenuSubPopup {...(!isPanel ? composerFloatingLayerProps : {})}>
-                    {addTargets.map((target) => (
-                      <MenuItem
-                        key={target.environmentId}
-                        onClick={() => onAddToMachine(target.environmentId)}
-                      >
-                        <span className="flex min-w-0 items-center gap-1.5">
-                          <EnvironmentMachineIcon kind={target.machine} className="size-3" />
-                          <span className="min-w-0 truncate">{target.label}</span>
+                {addTargets.length > 0 ? (
+                  <MenuSub>
+                    <MenuSubTrigger>
+                      <span className={ADD_TO_MACHINE_LABEL_CLASS}>
+                        <PlusIcon className="size-3" />
+                        <span className="min-w-0 truncate">
+                          <T>Add to another machine</T>
                         </span>
-                      </MenuItem>
-                    ))}
-                  </MenuSubPopup>
-                </MenuSub>
-              ) : null}
-            </MenuGroup>
-            {offersWorkspaceModes ? <MenuSeparator /> : null}
-          </>
-        ) : null}
-        {offersWorkspaceModes ? (
-          <MenuGroup>
-            <MenuGroupLabel>
-              <T>Workspace</T>
-            </MenuGroupLabel>
-            <MenuRadioGroup
-              value={effectiveEnvMode}
-              onValueChange={(value) => {
-                if (value === "previous-worktree") {
-                  onUsePreviousWorktree();
-                  return;
-                }
-                onEnvModeChange(value as EnvMode);
-              }}
-            >
-              <MenuRadioItem
-                disabled={envModeLocked || forceNewWorktree}
-                value="local"
-                closeOnClick
+                      </span>
+                    </MenuSubTrigger>
+                    <MenuSubPopup {...(!isPanel ? composerFloatingLayerProps : {})}>
+                      {addTargets.map((target) => (
+                        <MenuItem
+                          key={target.environmentId}
+                          onClick={() => onAddToMachine(target.environmentId)}
+                        >
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <EnvironmentMachineIcon kind={target.machine} className="size-3" />
+                            <span className="min-w-0 truncate">{target.label}</span>
+                          </span>
+                        </MenuItem>
+                      ))}
+                    </MenuSubPopup>
+                  </MenuSub>
+                ) : null}
+              </MenuGroup>
+              {offersWorkspaceModes ? <MenuSeparator /> : null}
+            </>
+          ) : null}
+          {offersWorkspaceModes ? (
+            <MenuGroup>
+              <MenuGroupLabel>
+                <T>Workspace</T>
+              </MenuGroupLabel>
+              <MenuRadioGroup
+                value={effectiveEnvMode}
+                onValueChange={(value) => {
+                  if (value === "previous-worktree") {
+                    onUsePreviousWorktree();
+                    return;
+                  }
+                  onEnvModeChange(value as EnvMode);
+                }}
               >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  {activeWorktreePath ? (
-                    <FolderGitIcon className="size-3" />
-                  ) : (
-                    <FolderIcon className="size-3" />
-                  )}
-                  <MiddleTruncate value={resolveCurrentWorkspaceLabel(activeWorktreePath, m)} />
-                </span>
-              </MenuRadioItem>
-              <MenuRadioItem disabled={envModeLocked} value="worktree" closeOnClick>
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <FolderGit2Icon className="size-3" />
-                  <span className="min-w-0 truncate">{resolveEnvModeLabel("worktree", m)}</span>
-                </span>
-              </MenuRadioItem>
-              {previousWorktreeLabel ? (
-                <MenuRadioItem disabled={envModeLocked} value="previous-worktree" closeOnClick>
-                  <PreviousWorktreeItemContent branch={previousWorktreeBranch} />
+                <MenuRadioItem
+                  disabled={envModeLocked || forceNewWorktree}
+                  value="local"
+                  closeOnClick
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {activeWorktreePath ? (
+                      <FolderGitIcon className="size-3" />
+                    ) : (
+                      <FolderIcon className="size-3" />
+                    )}
+                    <MiddleTruncate value={resolveCurrentWorkspaceLabel(activeWorktreePath, m)} />
+                  </span>
                 </MenuRadioItem>
-              ) : null}
-            </MenuRadioGroup>
-          </MenuGroup>
-        ) : null}
-      </MenuPopup>
-    </Menu>
+                <MenuRadioItem disabled={envModeLocked} value="worktree" closeOnClick>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <FolderGit2Icon className="size-3" />
+                    <span className="min-w-0 truncate">{resolveEnvModeLabel("worktree", m)}</span>
+                  </span>
+                </MenuRadioItem>
+                {previousWorktreeLabel ? (
+                  <MenuRadioItem disabled={envModeLocked} value="previous-worktree" closeOnClick>
+                    <PreviousWorktreeItemContent branch={previousWorktreeBranch} />
+                  </MenuRadioItem>
+                ) : null}
+              </MenuRadioGroup>
+            </MenuGroup>
+          ) : null}
+        </MenuPopup>
+      </Menu>
       {launch && (
         <PluginEnvironmentLaunchDialog
           environmentId={environmentId}
@@ -841,9 +846,9 @@ export const BranchToolbar = memo(function BranchToolbar({
   const showEnvironmentIndicator =
     hasLaunchers ||
     shouldShowEnvironmentIndicator({
-    activeEnvironment: activeEnvironmentOption,
-    canPickEnvironment: hasMultipleEnvironments,
-  });
+      activeEnvironment: activeEnvironmentOption,
+      canPickEnvironment: hasMultipleEnvironments,
+    });
   const [attachStrip, labelsOverflow] = useLabelsOverflow();
   const plainProjectBaseBranch = useWorktreeBaseBranch(activeProject ?? null);
 

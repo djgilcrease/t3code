@@ -10,7 +10,6 @@ import type { PluginInput, EnvironmentId } from "@t3tools/contracts";
 import { PlusIcon, ScaleIcon } from "lucide-react";
 import { Fragment, memo, useState } from "react";
 import { T, useGT } from "gt-react";
-import { memo, useState } from "react";
 
 import {
   handleHighlightedPinKeyDown,
@@ -136,12 +135,12 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
 
   return (
     <>
-    <Select
-      modal={false}
-      open={open}
-      onOpenChange={setOpen}
-      value={autoEnvironmentLabel ? AUTO_VALUE : environmentValue(environmentId)}
-      onValueChange={(value) => {
+      <Select
+        modal={false}
+        open={open}
+        onOpenChange={setOpen}
+        value={autoEnvironmentLabel ? AUTO_VALUE : environmentValue(environmentId)}
+        onValueChange={(value) => {
           const launcher = launchers.find((item) => item.value === value);
           if (launcher && launchContext) {
             setLaunch({
@@ -149,121 +148,121 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
               context: { ...launchContext(), requestId: randomUUID() },
             });
           } else if (value === ADD_MACHINE_VALUE) {
-          onAddToMachine?.();
-        } else if (value === AUTO_VALUE) {
-          onAutoEnvironment?.();
-        } else if (value?.startsWith("env:")) {
-          onEnvironmentChange?.(value.slice(4) as EnvironmentId);
-        }
-      }}
-      items={environmentItems}
-    >
-      <SharedTooltipTrigger
-        render={
-          <ComposerSelectControl
-            size="xs"
-            className="min-w-0 max-w-full"
-            aria-label={gt`Run on`}
-            data-composer-shortcut="composer.host"
-            data-composer-context-control
-          />
-        }
-        label={
-          <>
-            {autoEnvironmentLabel ?? activeEnvironment?.label ?? gt`Run on`}
-            {shortcutLabel ? ` · ${shortcutLabel}` : null}
-          </>
-        }
+            onAddToMachine?.();
+          } else if (value === AUTO_VALUE) {
+            onAutoEnvironment?.();
+          } else if (value?.startsWith("env:")) {
+            onEnvironmentChange?.(value.slice(4) as EnvironmentId);
+          }
+        }}
+        items={environmentItems}
       >
-        {autoEnvironmentLabel ? (
-          <ScaleIcon className="size-3 shrink-0" aria-hidden="true" />
-        ) : (
-          <EnvironmentMachineIcon
-            kind={activeEnvironment?.machine ?? "server"}
-            className="size-3 shrink-0"
-          />
-        )}
-        <ComposerContextLabel>
-          <SelectValue />
-        </ComposerContextLabel>
-      </SharedTooltipTrigger>
-      <SelectPopup
-        alignItemWithTrigger={false}
-        onKeyDown={(event) =>
-          handleHighlightedPinKeyDown(
-            event,
-            keybindings,
-            orderedEnvironments,
-            (env) => env.environmentId,
-            (env) => setEnvironmentPinned(env.environmentId, !env.pinned),
-          )
-        }
-        {...composerFloatingLayerProps}
-      >
-        <SelectGroup>
-          <SelectGroupLabel>
-            <T>Run on</T>
-          </SelectGroupLabel>
-          {onAutoEnvironment && (
-            <SelectItem
-              value={AUTO_VALUE}
-              onClick={() => {
-                if (autoEnvironmentLabel) onAutoEnvironment?.();
-              }}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <ScaleIcon className="size-3" aria-hidden="true" />
-                {autoEnvironmentLabel ?? gt`Auto balance`}
-              </span>
-            </SelectItem>
+        <SharedTooltipTrigger
+          render={
+            <ComposerSelectControl
+              size="xs"
+              className="min-w-0 max-w-full"
+              aria-label={gt`Run on`}
+              data-composer-shortcut="composer.host"
+              data-composer-context-control
+            />
+          }
+          label={
+            <>
+              {autoEnvironmentLabel ?? activeEnvironment?.label ?? gt`Run on`}
+              {shortcutLabel ? ` · ${shortcutLabel}` : null}
+            </>
+          }
+        >
+          {autoEnvironmentLabel ? (
+            <ScaleIcon className="size-3 shrink-0" aria-hidden="true" />
+          ) : (
+            <EnvironmentMachineIcon
+              kind={activeEnvironment?.machine ?? "server"}
+              className="size-3 shrink-0"
+            />
           )}
-          {orderedEnvironments.map((env, index) => {
-            const showPinnedBreak = isPinnedSectionBoundary(
+          <ComposerContextLabel>
+            <SelectValue />
+          </ComposerContextLabel>
+        </SharedTooltipTrigger>
+        <SelectPopup
+          alignItemWithTrigger={false}
+          onKeyDown={(event) =>
+            handleHighlightedPinKeyDown(
+              event,
+              keybindings,
               orderedEnvironments,
-              index,
-              (candidate) => candidate.pinned === true,
-            );
-            return (
-              <Fragment key={env.environmentId}>
-                {showPinnedBreak ? <SelectSeparator /> : null}
-                <SelectItem
-                  value={environmentValue(env.environmentId)}
-                  data-pin-item-id={env.environmentId}
-                  disabled={
-                    onEnvironmentChange === undefined && env.environmentId !== environmentId
-                  }
-                >
-                  <span className="flex w-full min-w-0 items-center gap-1.5">
-                    <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">{env.label}</span>
-                    <ProjectPinButton
-                      name={env.label}
-                      pinned={env.pinned === true}
-                      shortcutLabel={pinShortcutLabel}
-                      onToggle={() => setEnvironmentPinned(env.environmentId, !env.pinned)}
-                    />
-                  </span>
-                </SelectItem>
-              </Fragment>
-            );
-          })}
+              (env) => env.environmentId,
+              (env) => setEnvironmentPinned(env.environmentId, !env.pinned),
+            )
+          }
+          {...composerFloatingLayerProps}
+        >
+          <SelectGroup>
+            <SelectGroupLabel>
+              <T>Run on</T>
+            </SelectGroupLabel>
+            {onAutoEnvironment && (
+              <SelectItem
+                value={AUTO_VALUE}
+                onClick={() => {
+                  if (autoEnvironmentLabel) onAutoEnvironment?.();
+                }}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <ScaleIcon className="size-3" aria-hidden="true" />
+                  {autoEnvironmentLabel ?? gt`Auto balance`}
+                </span>
+              </SelectItem>
+            )}
+            {orderedEnvironments.map((env, index) => {
+              const showPinnedBreak = isPinnedSectionBoundary(
+                orderedEnvironments,
+                index,
+                (candidate) => candidate.pinned === true,
+              );
+              return (
+                <Fragment key={env.environmentId}>
+                  {showPinnedBreak ? <SelectSeparator /> : null}
+                  <SelectItem
+                    value={environmentValue(env.environmentId)}
+                    data-pin-item-id={env.environmentId}
+                    disabled={
+                      onEnvironmentChange === undefined && env.environmentId !== environmentId
+                    }
+                  >
+                    <span className="flex w-full min-w-0 items-center gap-1.5">
+                      <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
+                      <span className="min-w-0 flex-1 truncate">{env.label}</span>
+                      <ProjectPinButton
+                        name={env.label}
+                        pinned={env.pinned === true}
+                        shortcutLabel={pinShortcutLabel}
+                        onToggle={() => setEnvironmentPinned(env.environmentId, !env.pinned)}
+                      />
+                    </span>
+                  </SelectItem>
+                </Fragment>
+              );
+            })}
             {launchers.map((launcher) => (
               <SelectItem key={launcher.value} value={launcher.value}>
                 <PlusIcon aria-hidden="true" className="size-3" />
                 {launcher.title}
               </SelectItem>
             ))}
-          {onAddToMachine ? (
-            <SelectItem value={ADD_MACHINE_VALUE}>
-              <span className={ADD_TO_MACHINE_LABEL_CLASS}>
-                <PlusIcon aria-hidden="true" className="size-3" />
-                <T>Add to another machine</T>
-              </span>
-            </SelectItem>
-          ) : null}
-        </SelectGroup>
-      </SelectPopup>
-    </Select>
+            {onAddToMachine ? (
+              <SelectItem value={ADD_MACHINE_VALUE}>
+                <span className={ADD_TO_MACHINE_LABEL_CLASS}>
+                  <PlusIcon aria-hidden="true" className="size-3" />
+                  <T>Add to another machine</T>
+                </span>
+              </SelectItem>
+            ) : null}
+          </SelectGroup>
+        </SelectPopup>
+      </Select>
       {launch && (
         <PluginEnvironmentLaunchDialog
           environmentId={environmentId}
