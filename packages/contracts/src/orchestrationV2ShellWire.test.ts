@@ -198,6 +198,7 @@ describe("compact shell wire codec", () => {
         makeProjectShell(projectA),
         makeProjectShell(projectB, {
           title: "Beta",
+          groupingIdentity: "39c61a1b-8a64-43a6-9da5-65c15da93d52",
           workspaceRoot: "/Users/dev/workspaces/beta-project",
           defaultModelSelection: { instanceId: codexInstance, model: "gpt-5.4-codex" },
           updatedAt: "2026-10-02T00:00:00.000Z",
@@ -240,7 +241,9 @@ describe("compact shell wire codec", () => {
       visibleItemCount: 4,
       updatedAt: t1,
     });
-    const project = makeProjectShell(projectA);
+    const project = makeProjectShell(projectA, {
+      groupingIdentity: "39c61a1b-8a64-43a6-9da5-65c15da93d52",
+    });
 
     const streamSnapshot = {
       kind: "snapshot",

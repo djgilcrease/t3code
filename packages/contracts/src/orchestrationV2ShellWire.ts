@@ -132,6 +132,7 @@ export const PROJECT_SHELL_WIRE_POLICY = {
   hasCustomTitle: "keep",
   workspaceRoot: "keep",
   repositoryIdentity: "keep",
+  groupingIdentity: "keep",
   defaultModelSelection: "null",
   defaultThreadEnvMode: "keep",
   autoPull: "keep",

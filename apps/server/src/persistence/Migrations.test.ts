@@ -42,7 +42,7 @@ describe("runMigrations", () => {
   it.effect("adds explicit grouping after peer-link reachability errors", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 128 });
+      yield* runMigrations({ toMigrationInclusive: 133 });
       const before = yield* history;
       yield* sql`
         INSERT INTO projection_projects
@@ -50,8 +50,8 @@ describe("runMigrations", () => {
         VALUES ('sdk-project', 'SDK', 1, '/work/sdk', '[]', '2026-10-27', '2026-10-28', '2026-10-27', '2026-10-28')
       `;
 
-      assert.deepStrictEqual(yield* runMigrations(), [[129, "ProjectGroupingIdentity"]]);
-      assert.deepStrictEqual(yield* history, [...before, [129, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* runMigrations(), [[134, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* history, [...before, [134, "ProjectGroupingIdentity"]]);
       assert.deepStrictEqual(
         yield* sql`SELECT project_id, title, has_custom_title, workspace_root, pinned_at, archived_at, grouping_identity FROM projection_projects`,
         [
@@ -81,7 +81,7 @@ describe("runMigrations", () => {
 
   it.effect("upgrades published fork grouping without losing project identity", () =>
     Effect.forEach(
-      [81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123, 126, 127],
+      [81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123, 126, 127, 129],
       (groupingId) =>
         Effect.gen(function* () {
           const sql = yield* SqlClient.SqlClient;

@@ -466,10 +466,13 @@ function resolvePhysicalProjects<TProject extends EnvironmentProject>(
       shouldReplacePhysicalProjectWinner(current, candidate) ? candidate : current,
     );
     const identitySource = selectProjectIdentitySource(physicalProjects, winner);
-    const logicalKey = deriveLogicalProjectKey({ ...winner, repositoryIdentity: identitySource.repositoryIdentity }, {
-      groupingMode: resolveProjectGroupingMode(winner, settings),
-      groupScratchProjects,
-    });
+    const logicalKey = deriveLogicalProjectKey(
+      { ...winner, repositoryIdentity: identitySource.repositoryIdentity },
+      {
+        groupingMode: resolveProjectGroupingMode(winner, settings),
+        groupScratchProjects,
+      },
+    );
     resolved.set(physicalProjectKey, { physicalProjectKey, winner, identitySource, logicalKey });
   }
   return resolved;

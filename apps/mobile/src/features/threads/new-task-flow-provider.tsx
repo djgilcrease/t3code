@@ -911,12 +911,21 @@ export function NewTaskFlowProvider(
         isPinned: environment.isPinned,
       }));
     }
-    return resolveNewTaskEnvironments({
-      projects,
-      selectedProject,
-      settings: groupingSettings,
-      savedConnectionsById,
-    });
+    const pinnedById = new Map(
+      connectedEnvironments.map((environment) => [environment.environmentId, environment.isPinned]),
+    );
+    return orderPinnedEnvironmentsFirst(
+      resolveNewTaskEnvironments({
+        projects,
+        selectedProject,
+        settings: groupingSettings,
+        savedConnectionsById,
+      }).map((environment) => ({
+        ...environment,
+        isPinned: pinnedById.get(environment.environmentId) === true,
+      })),
+      (environment) => environment.isPinned,
+    );
   })();
 
   // Also while the first read is in flight: its answer may predate the repository.

@@ -1,9 +1,15 @@
 import { assert, it as effectIt } from "@effect/vitest";
+import { describe, expect, it } from "vite-plus/test";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { OrchestrationProjectShell } from "./orchestrationProject.ts";
 
-import { ProjectFaviconPath, ReceivedProjectIcon } from "./project.ts";
+import {
+  ProjectFaviconPath,
+  ReceivedProjectIcon,
+  ProjectCreatePayload,
+  ProjectUpdatePayload,
+} from "./project.ts";
 
 const decodeFaviconPath = Schema.decodeUnknownEffect(ProjectFaviconPath);
 
@@ -56,6 +62,9 @@ effectIt.effect("an icon kind from a newer server shows the default icon", () =>
     assert.strictEqual(broken._tag, "Failure");
   }),
 );
+
+const decodeProjectCreatePayload = Schema.decodeUnknownSync(ProjectCreatePayload);
+const decodeProjectUpdatePayload = Schema.decodeUnknownSync(ProjectUpdatePayload);
 
 describe("explicit grouping identity contracts", () => {
   it("accepts an explicit UUID, distinguishes clear from omission, and rejects names", () => {
