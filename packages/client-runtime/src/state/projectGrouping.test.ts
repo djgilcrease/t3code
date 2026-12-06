@@ -14,11 +14,11 @@ import {
   findSameRepositoryFolderProject,
   isRepositoryRootProject,
   isSubfolderOfRepositoryGroup,
+  deriveLogicalProjectKeyFromSettings,
   resolveGroupDefaultProject,
   resolveScratchProjectScopeKey,
   selectGroupProjectPerEnvironment,
   resolveProjectGroup,
-  sortProjectsByGroupOrder,
   type ProjectGroupingSettings,
 } from "./projectGrouping.ts";
 
