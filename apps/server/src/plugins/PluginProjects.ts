@@ -22,7 +22,7 @@ export const layerBinding = Layer.effectDiscard(
         return {
           project: project.value,
           context: handle.context,
-          driver: drivers.find((entry) => entry.driver.kind === handle.provider.kind)?.instance,
+          driver: yield* drivers.get(handle.provider.kind),
         };
       },
       Effect.mapError((cause) => new PluginError({ operation: "project-context", cause })),
