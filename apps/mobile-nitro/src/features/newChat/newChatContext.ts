@@ -1,5 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import { buildHomeProjectScopes } from "@t3tools/client-runtime/state/home-project-scopes";
+import {
+  resolveProjectGroup,
+  isPickableProjectMember,
+  isRepositoryRootProject,
+} from "@t3tools/client-runtime/state/project-grouping";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import {
@@ -183,8 +188,28 @@ export function useNewChatContext(draft: NewChatDraft) {
     m,
   );
 
+  const matchingProjects =
+    project === null || isScratchDraft
+      ? allProjects
+      : (resolveProjectGroup(project, allProjects, {
+          sidebarProjectGroupingMode: projectGroupingMode,
+          sidebarProjectGroupingOverrides: {},
+        })
+          ?.members.map((member) => member.project)
+          .filter(isPickableProjectMember)
+          .toSorted(
+            (left, right) =>
+              Number(isRepositoryRootProject(right)) - Number(isRepositoryRootProject(left)),
+          ) ?? []);
   return {
     targets,
+    projectTargets:
+      project === null || isScratchDraft
+        ? targets
+        : targets.filter((entry) =>
+            matchingProjects.some((candidate) => candidate.environmentId === entry.environmentId),
+          ),
+    matchingProjects,
     allProjects,
     target,
     environmentId,

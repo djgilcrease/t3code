@@ -1,3 +1,4 @@
+import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { useAtomValue } from "@effect/atom-react";
 import { readRefExists } from "@t3tools/client-runtime/state/vcs";
 import { type EnvironmentId, resolveEnvironmentMachineKind } from "@t3tools/contracts";
@@ -30,6 +31,8 @@ import {
   environmentStatusText,
   phaseColor,
 } from "../settings/environmentStatus.ts";
+import { appAtomRegistry } from "../../state/registry.ts";
+import { serverEnvironment } from "../../state/server.ts";
 import { useNewChatContext } from "./newChatContext.ts";
 
 function EnvironmentRow(props: {
@@ -154,16 +157,26 @@ function EnvironmentPicker(props: { readonly draft: NewChatDraft }) {
   const theme = useTheme();
   const m = useMessages();
   const navigation = useNavigation();
-  const { targets, allProjects, environmentId, project, workspaceMode } = useNewChatContext(
-    props.draft,
-  );
+  const {
+    projectTargets: targets,
+    matchingProjects,
+    environmentId,
+    project,
+    isScratchDraft,
+    workspaceMode,
+  } = useNewChatContext(props.draft);
   const select = (chosen: EnvironmentId) => {
     if (chosen !== environmentId) {
-      // The same project on the other machine, matched by title as apps/mobile falls back to.
-      const match = allProjects.find(
-        (entry) => entry.environmentId === chosen && entry.title === project?.title,
-      );
-      // A base picked for a new worktree goes along; one the destination lacks falls back below.
+      const config = appAtomRegistry.get(serverEnvironment.configValueAtom(chosen));
+      const match =
+        project === null
+          ? undefined
+          : matchingProjects.find(
+              (entry) =>
+                entry.environmentId === chosen &&
+                (!isScratchDraft || isScratchProject(entry, config?.scratchWorkspaceRoot)),
+            );
+      if (project !== null && match === undefined) return;
       const base =
         match !== undefined && match.workspaceRoot !== "" && workspaceMode === "worktree"
           ? props.draft.baseBranch
