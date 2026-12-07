@@ -1,4 +1,5 @@
 import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
+import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { useAtomValue } from "@effect/atom-react";
 import { findSameRepositoryFolderProject } from "@t3tools/client-runtime/state/project-grouping";
 import { readRefExists } from "@t3tools/client-runtime/state/vcs";
@@ -29,6 +30,8 @@ import {
   environmentStatusText,
   phaseColor,
 } from "../settings/environmentStatus.ts";
+import { appAtomRegistry } from "../../state/registry.ts";
+import { serverEnvironment } from "../../state/server.ts";
 import { useNewChatContext } from "./newChatContext.ts";
 
 function EnvironmentRow(props: {
@@ -156,17 +159,20 @@ function EnvironmentPicker(props: { readonly draft: NewChatDraft }) {
   const theme = useTheme();
   const m = useMessages();
   const navigation = useNavigation();
-  const { targets, allProjects, environmentId, project, workspaceMode } = useNewChatContext(
-    props.draft,
-  );
+  const {
+    projectTargets: targets,
+    matchingProjects,
+    environmentId,
+    project,
+    isScratchDraft,
+    workspaceMode,
+  } = useNewChatContext(props.draft);
   const select = (chosen: EnvironmentId) => {
     if (chosen !== environmentId) {
-      // An open project at the same folder of the repository on the other machine, else the same title.
-      const onChosen = allProjects.filter((entry) => entry.environmentId === chosen);
-      const match =
-        (project ? findSameRepositoryFolderProject(project, onChosen) : undefined) ??
-        onChosen.find((entry) => entry.title === project?.title);
-      // A base picked for a new worktree goes along; one the destination lacks falls back below.
+      const config = appAtomRegistry.get(serverEnvironment.configValueAtom(chosen));
+      const candidates = matchingProjects.filter((entry) => entry.environmentId === chosen && (!isScratchDraft || isScratchProject(entry, config?.scratchWorkspaceRoot)));
+      const match = project === null ? undefined : findSameRepositoryFolderProject(project, candidates) ?? candidates[0];
+      if (project !== null && match === undefined) return;
       const base =
         match !== undefined && match.workspaceRoot !== "" && workspaceMode === "worktree"
           ? props.draft.baseBranch
