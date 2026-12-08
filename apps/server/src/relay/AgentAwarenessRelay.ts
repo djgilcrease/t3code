@@ -18,7 +18,6 @@ import {
   type SubagentRequestAwareness,
   projectThreadAwarenessV2,
   subagentUserWait,
-  turnItemCanChangeUserWait,
 } from "@t3tools/shared/agentAwareness";
 import {
   backgroundWorkHoldsCompletion,
