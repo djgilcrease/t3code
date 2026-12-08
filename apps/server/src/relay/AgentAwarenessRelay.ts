@@ -18,7 +18,6 @@ import {
   type SubagentRequestAwareness,
   projectThreadAwarenessV2,
   subagentUserWait,
-  turnItemCanChangeUserWait,
 } from "@t3tools/shared/agentAwareness";
 import { makeDrainableWorker } from "@t3tools/shared/DrainableWorker";
 import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
