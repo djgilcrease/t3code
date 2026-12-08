@@ -1393,18 +1393,20 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
     configOptionChanges: SubscriptionRef.changes(configOptionsRef),
     newSession: (activationOptions) =>
       start.pipe(
-        Effect.flatMap((started) => {
-          const requestPayload = {
-            cwd: options.cwd,
-            ...sessionSetupFields(started.initializeResult),
-            mcpServers: sessionMcpServers(started.initializeResult, activationOptions),
-          } satisfies EffectAcpSchema.NewSessionRequest;
-          return runLoggedRequest(
-            "session/new",
-            requestPayload,
-            acp.agent.createSession(requestPayload),
-          );
-        }),
+        Effect.flatMap(
+          Effect.fn("AcpSessionRuntime.newSession")(function* (started) {
+            const requestPayload = {
+              cwd: options.cwd,
+              ...sessionSetupFields(started.initializeResult),
+              mcpServers: yield* sessionMcpServers(started.initializeResult, activationOptions),
+            } satisfies EffectAcpSchema.NewSessionRequest;
+            return yield* runLoggedRequest(
+              "session/new",
+              requestPayload,
+              acp.agent.createSession(requestPayload),
+            );
+          }),
+        ),
         Effect.flatMap((response) => adoptSession(response.sessionId, response)),
       ),
     loadSession: (sessionId, activationOptions) =>
