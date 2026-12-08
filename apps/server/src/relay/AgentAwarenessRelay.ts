@@ -17,7 +17,6 @@ import {
   type SubagentRequestAwareness,
   projectThreadAwarenessV2,
   subagentUserWait,
-  turnItemCanChangeUserWait,
 } from "@t3tools/shared/agentAwareness";
 import { shouldRefreshNotificationPresentation } from "../orchestration-v2/notificationEvents.ts";
 import { makeDrainableWorker } from "@t3tools/shared/DrainableWorker";
