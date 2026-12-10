@@ -31,7 +31,6 @@ import {
   environmentStatusText,
   phaseColor,
 } from "../settings/environmentStatus.ts";
-import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import { useNewChatContext } from "./newChatContext.ts";
 
