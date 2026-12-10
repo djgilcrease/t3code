@@ -18,7 +18,7 @@ import {
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
 import { migrationManifest, runMigrations } from "./Migrations.ts";
-import notificationJournal from "./Migrations/134_NotificationJournal.ts";
+import notificationJournal from "./Migrations/135_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = Math.max(...migrationManifest.map(([id]) => id)) + 1;
@@ -60,7 +60,7 @@ describe("runMigrations", () => {
   );
 
   it.effect.each([
-    81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128,
+    81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134,
   ])("upgrades the published notification journal at id %s without losing events", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -69,6 +69,16 @@ describe("runMigrations", () => {
       yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (${id}, 'NotificationJournal')`;
       yield* sql`INSERT INTO notification_journal (event_id, payload_json) VALUES ('retained', '{}')`;
 
+      if (id === 134) {
+        yield* sql`
+          INSERT INTO orchestration_v2_projection_messages (
+            message_id, thread_id, role, streaming, created_at, updated_at, payload_json, search_text
+          ) VALUES (
+            'retained-link', 'thread:links', 'user', 0, '2026-12-09', '2026-12-09',
+            ${JSON.stringify({ text: String.raw`See [v1\.2 \#3](https://release.dev/n)` })}, NULL
+          )
+        `;
+      }
       if (id === 120) {
         yield* sql`INSERT INTO peer_environment_links (environment_id, secret_name, label, urls_json, access, linked_at, expires_at, last_error)
             VALUES ('retained-peer', 'peer-secret', 'Box', '[]', 'auto', '2026-11-01', '2026-12-01', 'Box did not answer.')`;
@@ -78,6 +88,14 @@ describe("runMigrations", () => {
         migrationManifest.filter(([migrationId]) => migrationId >= id),
       );
       assert.deepStrictEqual(yield* history, migrationManifest);
+      if (id === 134) {
+        assert.deepStrictEqual(
+          yield* sql`SELECT search_text FROM orchestration_v2_projection_messages WHERE message_id = 'retained-link'`,
+          [{ search_text: "See v1.2 #3" }],
+        );
+        assert.deepStrictEqual(yield* runMigrations(), []);
+      }
+
       const columns = yield* sql<{
         readonly name: string;
       }>`PRAGMA table_info(orchestration_v2_projection_messages)`;

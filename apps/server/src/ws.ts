@@ -4294,6 +4294,9 @@ export const layerWsRpc = (
                     })
                   : cause,
               ),
+              Effect.tapError((error) =>
+                worktreeRemoval.reportFailure({ ...input, message: error.detail }),
+              ),
               // No project-root refresh here: the client awaits vcs.refreshStatus right after, and a
               // second refresh would queue behind this one and reread an unchanged repository.
               // Subscribers of the removed checkout learn it is no longer a repository.

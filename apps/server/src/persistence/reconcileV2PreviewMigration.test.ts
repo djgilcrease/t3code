@@ -115,6 +115,7 @@ describe("V2 preview upgrade", () => {
         [134, "RefreshLinkLabelSearchText"],
         [135, "ScheduledTaskGateScript"],
         [134, "NotificationJournal"],
+        [135, "NotificationJournal"],
       ]);
       assert.deepStrictEqual(yield* runMigrations(), []);
       assert.deepStrictEqual(yield* sql`SELECT * FROM orchestration_v2_legacy_imports`, imports);
