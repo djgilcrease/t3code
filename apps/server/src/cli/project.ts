@@ -518,7 +518,7 @@ const projectAddCommand = Command.make("add", {
               const name = (path.basename(resolved) || resolved).trim() || "folder";
               return {
                 path: resolved,
-                name: name.slice(0, splitsSurrogatePair(name, 128) ? 127 : 128).trim(),
+                name: cutGraphemes(name, 128).trim(),
               };
             })
             .filter(
