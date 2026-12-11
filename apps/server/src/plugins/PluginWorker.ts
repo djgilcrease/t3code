@@ -1,6 +1,5 @@
 import { PluginProjectContext } from "@t3tools/contracts";
 import { PluginTaskContext } from "@t3tools/contracts";
-// @effect-diagnostics nodeBuiltinImport:off -- isolated executable protocol boundary.
 import * as NodeURL from "node:url";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
