@@ -2256,7 +2256,8 @@ it.effect("records a new thread and delegates work without reading the parent's 
       WHERE json_extract(payload_json, '$.sourceThreadId') = ${parentThreadId}
       ORDER BY sequence DESC LIMIT 1
     `;
-    assert.equal((yield* latestNotification)[0]?.kind, "activity");
+    assert.equal((yield* projections.getThreadShell(parentThreadId))?.status, "queued");
+    assert.equal((yield* latestNotification)[0]?.kind, "clear");
     for (const taskId of [task.id, followUp!.id]) {
       yield* orchestrator.dispatch({
         type: "delegated_task.completion-delivery.acknowledge",
@@ -2266,7 +2267,8 @@ it.effect("records a new thread and delegates work without reading the parent's 
         observedByRunId: parentRun.id,
       });
     }
-    assert.equal((yield* latestNotification)[0]?.kind, "completion");
+    assert.equal((yield* projections.getThreadShell(parentThreadId))?.status, "starting");
+    assert.equal((yield* latestNotification)[0]?.kind, "activity");
   }).pipe(Effect.provide(layerTest)),
 );
 
