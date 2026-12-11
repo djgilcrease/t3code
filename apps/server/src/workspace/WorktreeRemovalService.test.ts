@@ -7,17 +7,15 @@ import {
   EventId,
   ProjectId,
   ProviderInstanceId,
-  type OrchestrationV2InternalCommand,
   type OrchestrationV2AppThread,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
-import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
-import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
-import * as PluginRegistry from "../plugins/PluginRegistry.ts";
+import * as ProviderReplayHarness from "../orchestration-v2/testkit/ProviderReplayHarness.ts";
+import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as WorktreeRemoval from "./WorktreeRemovalService.ts";
 
 it.effect.each([
@@ -51,9 +49,6 @@ it.effect.each([
       cwd: "/repo",
       detail: "Stop containers: exit 7.",
     });
-    const dispatched: Array<
-      Extract<OrchestrationV2InternalCommand, { type: "thread.worktree-cleanup.fail" }>
-    > = [];
     const now = DateTime.makeUnsafe(0);
     const threads: OrchestrationV2AppThread[] = owners.map((owner, index) => {
       const id = ThreadId.make(owner.id);
@@ -82,30 +77,10 @@ it.effect.each([
       };
     });
     const database = SqlitePersistence.layerMemory;
-    const layer = WorktreeRemoval.layer.pipe(
-      Layer.provideMerge(
-        Layer.mergeAll(
-          Layer.mock(GitWorkflow.GitWorkflowService)({
-            removeWorktree: () => Effect.fail(failure),
-          }),
-          Layer.mock(PluginRegistry.PluginRegistry)({}),
-          ProjectionStore.layer.pipe(
-            Layer.provide(NodeCrypto.layerDigest),
-            Layer.provide(database),
-          ),
-          Layer.mock(Orchestrator.OrchestratorV2)({
-            dispatch: (command) =>
-              Effect.sync(() => {
-                if (command.type !== "thread.worktree-cleanup.fail")
-                  throw Error("Unexpected command");
-                dispatched.push(command);
-                return { sequence: 1, storedEvents: [] };
-              }),
-          }),
-          NodeServices.layer,
-          NodeCrypto.layer,
-        ),
-      ),
+    const layer = ProviderReplayHarness.layerWithRegistry(
+      { name: "plugin-cleanup-notices" },
+      ProviderAdapterRegistry.layerFromAdapters([]),
+      { databaseLayer: database, runEffectWorker: false },
     );
     return Effect.gen(function* () {
       const store = yield* ProjectionStore.ProjectionStoreV2;
@@ -117,17 +92,32 @@ it.effect.each([
           occurredAt: now,
           payload: thread,
         });
-      const service = yield* WorktreeRemoval.WorktreeRemovalService;
-      expect(yield* Effect.flip(service.remove({ cwd: "/repo", path: "/worktrees/feature" }))).toBe(
-        failure,
-      );
-      expect(dispatched.map((command) => command.threadId)).toEqual(expected);
-      for (const command of dispatched)
-        expect(command).toMatchObject({
-          type: "thread.worktree-cleanup.fail",
-          worktreePath: "/worktrees/feature",
-          message: expect.stringContaining("Stop containers: exit 7."),
-        });
-    }).pipe(Effect.provide(layer));
+      const reportFailure = yield* WorktreeRemoval.makeFailureReporter();
+      yield* reportFailure({ cwd: "/repo", path: "/worktrees/feature", message: failure.detail });
+      for (const thread of threads) {
+        const projection = yield* store.getThreadProjection(thread.id);
+        expect(projection.thread.settledOverride).toBe(
+          expected.includes(thread.id) ? "active" : "settled",
+        );
+        const history = yield* store.getTimelinePage(thread.id, { limit: 20, view: "activity" });
+        const notices = history.items.filter(
+          ({ item }) => item.type === "notification" && item.outcome === "failed",
+        );
+        expect(notices).toHaveLength(expected.includes(thread.id) ? 1 : 0);
+        if (notices.length)
+          expect(notices[0]?.item).toMatchObject({
+            detail: expect.stringContaining("Stop containers: exit 7."),
+          });
+      }
+    }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          layer,
+          ProjectionStore.layer.pipe(Layer.provide(Layer.merge(database, NodeCrypto.layerDigest))),
+          NodeServices.layer,
+          NodeCrypto.layer,
+        ),
+      ),
+    );
   },
 );

@@ -30,62 +30,70 @@ export class WorktreeRemovalService extends Context.Service<
   }
 >()("t3/workspace/WorktreeRemovalService") {}
 
+export const makeFailureReporter = Effect.fn("WorktreeRemovalService.makeFailureReporter")(
+  function* () {
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const engine = yield* Orchestrator.OrchestratorV2;
+    const random = yield* SecureRandom.SecureRandom;
+    const path = yield* Path.Path;
+    const reportFailure = Effect.fn("WorktreeRemovalService.reportFailure")(
+      function* (input: { cwd: string; path: string; message: string; threadId?: ThreadId }) {
+        const worktreePath = path.resolve(input.cwd, input.path);
+        const candidates = input.threadId
+          ? [input.threadId]
+          : (yield* projections.getThreadWorktreePaths({
+              includeArchived: true,
+              includeDeleted: true,
+              worktreePath,
+            })).map((thread) => thread.threadId);
+        const threads = yield* Effect.forEach(candidates, (id) =>
+          projections
+            .getThread(id)
+            .pipe(
+              Effect.catchTags({ ProjectionStoreThreadNotFoundError: () => Effect.succeed(null) }),
+            ),
+        );
+        const owners = threads
+          .filter((thread) => thread !== null)
+          .filter((thread) => thread.worktreePath === worktreePath);
+        const live = owners.filter((thread) => thread.deletedAt === null);
+        const targets = live.length
+          ? live
+          : owners
+              .sort(
+                (a, b) => DateTime.toEpochMillis(b.updatedAt) - DateTime.toEpochMillis(a.updatedAt),
+              )
+              .slice(0, 1);
+        for (const thread of targets) {
+          yield* engine.dispatch({
+            type: "thread.worktree-cleanup.fail",
+            commandId: CommandId.make(`worktree-cleanup:${yield* random.uuidV4()}`),
+            threadId: thread.id,
+            worktreePath,
+            message: `Worktree removal was blocked. The checkout was kept.\n\n${input.message.slice(0, 4000)}\n\nFix the cleanup command, then retry worktree removal.`,
+          });
+        }
+      },
+      Effect.mapError(
+        (cause) =>
+          new GitCommandError({
+            operation: "worktree-cleanup-report",
+            command: "thread-notice",
+            cwd: "",
+            detail: "Could not record the worktree cleanup failure in its owning thread.",
+            cause,
+          }),
+      ),
+    );
+    return reportFailure;
+  },
+);
+
 const make = Effect.gen(function* () {
   const workflow = yield* GitWorkflowService.GitWorkflowService;
   const plugins = yield* PluginRegistry.PluginRegistry;
-  const projections = yield* ProjectionStore.ProjectionStoreV2;
-  const engine = yield* Orchestrator.OrchestratorV2;
-  const random = yield* SecureRandom.SecureRandom;
   const path = yield* Path.Path;
-  const reportFailure = Effect.fn("WorktreeRemovalService.reportFailure")(
-    function* (input: { cwd: string; path: string; message: string; threadId?: ThreadId }) {
-      const worktreePath = path.resolve(input.cwd, input.path);
-      const candidates = input.threadId
-        ? [input.threadId]
-        : (yield* projections.getThreadWorktreePaths({
-            includeArchived: true,
-            includeDeleted: true,
-            worktreePath,
-          })).map((thread) => thread.threadId);
-      const threads = yield* Effect.forEach(candidates, (id) =>
-        projections
-          .getThread(id)
-          .pipe(
-            Effect.catchTags({ ProjectionStoreThreadNotFoundError: () => Effect.succeed(null) }),
-          ),
-      );
-      const owners = threads
-        .filter((thread) => thread !== null)
-        .filter((thread) => thread.worktreePath === worktreePath);
-      const live = owners.filter((thread) => thread.deletedAt === null);
-      const targets = live.length
-        ? live
-        : owners
-            .sort(
-              (a, b) => DateTime.toEpochMillis(b.updatedAt) - DateTime.toEpochMillis(a.updatedAt),
-            )
-            .slice(0, 1);
-      for (const thread of targets) {
-        yield* engine.dispatch({
-          type: "thread.worktree-cleanup.fail",
-          commandId: CommandId.make(`worktree-cleanup:${yield* random.uuidV4()}`),
-          threadId: thread.id,
-          worktreePath,
-          message: `Worktree removal was blocked. The checkout was kept.\n\n${input.message.slice(0, 4000)}\n\nFix the cleanup command, then retry worktree removal.`,
-        });
-      }
-    },
-    Effect.mapError(
-      (cause) =>
-        new GitCommandError({
-          operation: "worktree-cleanup-report",
-          command: "thread-notice",
-          cwd: "",
-          detail: "Could not record the worktree cleanup failure in its owning thread.",
-          cause,
-        }),
-    ),
-  );
+  const reportFailure = yield* makeFailureReporter();
   return WorktreeRemovalService.of({
     reportFailure,
     remove: Effect.fn("WorktreeRemovalService.remove")(function (input) {

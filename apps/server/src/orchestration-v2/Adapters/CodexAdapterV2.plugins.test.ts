@@ -1,10 +1,6 @@
+import { pluginTestHost } from "../../plugins/pluginTestHost.ts";
 import { assert, describe, it } from "@effect/vitest";
-import {
-  CodexSettings,
-  ThreadId,
-  ProviderSessionId,
-  PluginOperationError,
-} from "@t3tools/contracts";
+import { CodexSettings, ThreadId, ProviderSessionId, PluginError } from "@t3tools/contracts";
 import { Platform as HostProcessPlatform } from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -14,7 +10,6 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as PortScanner from "../../preview/PortScanner.ts";
-import * as PluginRegistry from "../../plugins/PluginRegistry.ts";
 import * as CodexAdapterV2 from "./CodexAdapterV2.ts";
 const DEFAULT_CODEX_SETTINGS = Schema.decodeSync(CodexSettings)({});
 describe("Codex plugin launch integration", () => {
@@ -37,11 +32,7 @@ describe("Codex plugin launch integration", () => {
         let routingAvailable = true;
         const factory = yield* CodexAdapterV2.CodexAppServerClientFactory.pipe(
           Effect.provide(
-            CodexAdapterV2.layerAppServerClientFactory.pipe(
-              Layer.provide(
-                Layer.mock(PortScanner.PortDiscovery)({ trackAgent: () => () => undefined }),
-              ),
-            ),
+            CodexAdapterV2.layerAppServerClientFactory.pipe(Layer.provide(PortScanner.layerTest)),
           ),
           Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
           Effect.provideService(
@@ -49,26 +40,34 @@ describe("Codex plugin launch integration", () => {
             ProviderEventLoggers.NoOpProviderEventLoggers,
           ),
           Effect.provide(
-            Layer.mock(PluginRegistry.PluginRegistry)({
-              prepareLaunch: (launch) =>
-                routingAvailable
-                  ? Effect.succeed({
-                      ...launch,
-                      args: [...launch.args, "--plugin-route"],
-                      environment: {
-                        ...launch.environment,
-                        PLUGIN_ROUTE: "private",
-                        DELETE_ME: undefined,
-                      },
-                    })
-                  : Effect.fail(
-                      new PluginOperationError({
-                        pluginId: "routing",
-                        operation: "launch-plugin-unavailable",
-                        cause: null,
-                      }),
-                    ),
-            }),
+            pluginTestHost([
+              {
+                apiVersion: 1,
+                id: "routing",
+                name: "Routing",
+                version: "1.0.0",
+                activate: () =>
+                  Effect.succeed({
+                    prepareLaunch: (launch) =>
+                      routingAvailable
+                        ? Effect.succeed({
+                            ...launch,
+                            args: [...launch.args, "--plugin-route"],
+                            environment: {
+                              ...launch.environment,
+                              PLUGIN_ROUTE: "private",
+                              DELETE_ME: undefined,
+                            },
+                          })
+                        : Effect.fail(
+                            new PluginError({
+                              operation: "launch-plugin-unavailable",
+                              cause: null,
+                            }),
+                          ),
+                  }),
+              },
+            ]),
           ),
         );
         const open = factory
