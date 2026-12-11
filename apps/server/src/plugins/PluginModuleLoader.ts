@@ -1,6 +1,6 @@
 import { PluginSourceRead } from "@t3tools/contracts";
 import * as ProcessRunner from "../processRunner.ts";
-// @effect-diagnostics nodeBuiltinImport:off -- Node IPC is the plugin process boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- Node IPC is the plugin process boundary.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeURL from "node:url";
 import * as NodeTimersPromises from "node:timers/promises";

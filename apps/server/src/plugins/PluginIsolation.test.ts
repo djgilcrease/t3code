@@ -1,4 +1,3 @@
-// @effect-diagnostics nodeBuiltinImport:off -- A local socket observes subprocess lifetime without polling.
 import * as NodeNet from "node:net";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as HostProcess from "@t3tools/shared/HostProcess";

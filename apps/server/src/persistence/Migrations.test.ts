@@ -18,7 +18,7 @@ import {
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
 import { migrationManifest, runMigrations } from "./Migrations.ts";
-import notificationJournal from "./Migrations/135_NotificationJournal.ts";
+import notificationJournal from "./Migrations/136_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = Math.max(...migrationManifest.map(([id]) => id)) + 1;
@@ -60,7 +60,7 @@ describe("runMigrations", () => {
   );
 
   it.effect.each([
-    81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134,
+    81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
   ])("upgrades the published notification journal at id %s without losing events", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -88,6 +88,16 @@ describe("runMigrations", () => {
         migrationManifest.filter(([migrationId]) => migrationId >= id),
       );
       assert.deepStrictEqual(yield* history, migrationManifest);
+      if (id === 135) {
+        const gateColumns = yield* sql<{
+          readonly name: string;
+        }>`PRAGMA table_info(scheduled_tasks)`;
+        assert.include(
+          gateColumns.map((column) => column.name),
+          "gate_script",
+        );
+        assert.deepStrictEqual(yield* runMigrations(), []);
+      }
       if (id === 134) {
         assert.deepStrictEqual(
           yield* sql`SELECT search_text FROM orchestration_v2_projection_messages WHERE message_id = 'retained-link'`,

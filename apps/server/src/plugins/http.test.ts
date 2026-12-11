@@ -1,18 +1,32 @@
 import { afterEach, expect, it } from "vite-plus/test";
-import { PluginOperationError } from "@t3tools/contracts";
+import { PluginError } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { HttpRouter } from "effect/http";
-import * as PluginRegistry from "./PluginRegistry.ts";
+import { pluginTestHost } from "./pluginTestHost.ts";
 import * as PluginHttp from "./http.ts";
 
 const disposers: Array<() => Promise<void>> = [];
 afterEach(async () => {
   for (const dispose of disposers.splice(0)) await dispose();
 });
-const fixture = (handleHttp: PluginRegistry.PluginRegistry["Service"]["handleHttp"]) => {
+const fixture = (
+  handleHttp: NonNullable<import("@t3tools/contracts").PluginContributions["handleHttp"]>,
+) => {
   const server = HttpRouter.toWebHandler(
-    PluginHttp.layer.pipe(Layer.provide(Layer.mock(PluginRegistry.PluginRegistry)({ handleHttp }))),
+    PluginHttp.layer.pipe(
+      Layer.provide(
+        pluginTestHost([
+          {
+            apiVersion: 1,
+            id: "example",
+            name: "Example",
+            version: "1.0.0",
+            activate: () => Effect.succeed({ handleHttp }),
+          },
+        ]),
+      ),
+    ),
     { disableLogger: true },
   );
   disposers.push(server.dispose);
@@ -21,10 +35,9 @@ const fixture = (handleHttp: PluginRegistry.PluginRegistry["Service"]["handleHtt
 
 it("preserves method, path, query, headers, and streaming request/response bodies", async () => {
   let called = 0;
-  const handler = fixture((id, request) =>
+  const handler = fixture((request) =>
     Effect.gen(function* () {
       called++;
-      expect(id).toBe("example");
       expect(request.method).toBe("POST");
       expect(request.url).toBe("http://t3.test/api/plugins/example/v1/messages?beta=true");
       expect(request.headers.get("authorization")).toBe("Bearer plugin-key");
@@ -59,9 +72,7 @@ it("keeps plugin authentication responses and hides internal failures", async ()
   const denied = fixture(() => Effect.succeed(new Response(null, { status: 401 })));
   expect((await denied(new Request("http://t3.test/api/plugins/example/models"))).status).toBe(401);
   const broken = fixture(() =>
-    Effect.fail(
-      new PluginOperationError({ pluginId: "example", operation: "http", cause: "private-token" }),
-    ),
+    Effect.fail(new PluginError({ operation: "http", cause: "private-token" })),
   );
   const response = await broken(new Request("http://t3.test/api/plugins/example/models"));
   expect(response.status).toBe(502);

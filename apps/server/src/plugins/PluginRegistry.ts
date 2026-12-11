@@ -325,10 +325,8 @@ const make = Effect.gen(function* () {
           : {}),
         activity: Option.isSome(projection)
           ? projection.value.getShellSnapshot().pipe(
-              Effect.flatMap(({ threads }) =>
-                terminalInputActivity.pipe(
-                  Effect.map((inputs) => summarizePluginActivity(threads, inputs)),
-                ),
+              Effect.zipWith(terminalInputActivity, ({ threads }, inputs) =>
+                summarizePluginActivity(threads, inputs),
               ),
               Effect.mapError((cause) => new PluginError({ operation: "activity", cause })),
             )
