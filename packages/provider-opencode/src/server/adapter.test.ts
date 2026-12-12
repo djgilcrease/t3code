@@ -5663,8 +5663,7 @@ it.effect.each([false, true])(
       Effect.scoped,
       Effect.provide([
         NodeServices.layer,
-        IdAllocator.layer,
-        McpProviderSessions.layer,
+        layerSession,
         TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)),
       ]),
     ),
