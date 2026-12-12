@@ -2650,7 +2650,8 @@ const checkQueueAndStopReads = (type: "thread.stop" | "run.interrupt") =>
             (/^SEARCH .*(node|turn_item).* \(thread_id=\?\)$/.test(detail) &&
               !detail.includes("USING COVERING INDEX") &&
               !detail.includes("failed_error_idx") &&
-              // This partial index contains unfinished work, not completed history.
+              // These partial indexes contain unfinished work, not completed history.
+              !detail.includes("USING INDEX orchestration_v2_projection_nodes_live_idx ") &&
               !detail.includes(
                 "USING INDEX orchestration_v2_projection_turn_items_shell_pending_idx ",
               ) &&
