@@ -656,13 +656,35 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
   const tables = yield* sql`
     SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
   `;
-  if (tables.length === 0) return { latest: 0, preview: false };
+  if (tables.length === 0) return { latest: 0, preview: false, forkGroupingId: undefined };
   const recorded = yield* sql<MigrationRow>`
     SELECT migration_id AS id, name FROM effect_sql_migrations ORDER BY migration_id
   `;
-  const result = checkMigrationHistory(recorded, throughId);
+  // Published fork builds used ids main later consumed; preflight must leave their ledger intact.
+  const forkGrouping = recorded.findLast(
+    ({ id, name }) =>
+      id > FIRST_V2_MIGRATION_ID && id < BUILD_MIGRATION_HEAD && name === "ProjectGroupingIdentity",
+  );
+  const canReconcileGrouping =
+    forkGrouping !== undefined &&
+    recorded.every(({ id }) => id <= forkGrouping.id) &&
+    recorded.some(({ id }) => id === forkGrouping.id - 1) &&
+    (throughId === undefined || throughId >= BUILD_MIGRATION_HEAD);
+  const compatible = canReconcileGrouping
+    ? recorded.filter((row) => row !== forkGrouping)
+    : recorded;
+  const result = checkMigrationHistory(compatible, throughId);
   if (result.reason !== undefined) {
     return yield* new Migrator.MigrationError({ kind: "BadState", message: result.reason });
+  }
+  if (canReconcileGrouping) {
+    const columns = yield* sql<{ readonly name: string }>`PRAGMA table_info(projection_projects)`;
+    if (!columns.some((column) => column.name === "grouping_identity")) {
+      return yield* new Migrator.MigrationError({
+        kind: "BadState",
+        message: "Cannot reconcile fork grouping migration: grouping_identity column is missing.",
+      });
+    }
   }
   const divergent = result.history.flatMap(({ id, name }) => {
     const expected = manifestNames.get(id);
@@ -673,7 +695,11 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
       "Database migration history diverges from this build; recorded migration ids are skipped, not reconciled by name.",
     ).pipe(Effect.annotateLogs({ divergent }));
   }
-  return { latest: result.latest, preview: result.preview };
+  return {
+    latest: result.latest,
+    preview: result.preview,
+    forkGroupingId: canReconcileGrouping ? forkGrouping.id : undefined,
+  };
 });
 
 export const isDatabaseBusy = (cause: unknown) =>
@@ -709,10 +735,18 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   toMigrationInclusive,
 }: RunMigrationsOptions = {}) {
   const progress = yield* Effect.serviceOption(DatabaseMigrationProgress.DatabaseMigrationProgress);
-  const { latest: latestRecordedId, preview } = yield* checkMigrations(toMigrationInclusive);
+  const {
+    latest: latestRecordedId,
+    preview,
+    forkGroupingId,
+  } = yield* checkMigrations(toMigrationInclusive);
   // The desktop waits past its readiness budget until the finished line follows this one.
   if (preview || latestRecordedId < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)) {
     yield* Effect.log(DATABASE_MIGRATIONS_STARTED_MESSAGE);
+  }
+  if (forkGroupingId !== undefined) {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`DELETE FROM effect_sql_migrations WHERE migration_id = ${forkGroupingId} AND name = 'ProjectGroupingIdentity'`;
   }
   const previewMigrations = preview ? yield* reconcileV2PreviewMigration() : [];
   const pending = migrationEntries.filter(

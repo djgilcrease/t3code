@@ -503,6 +503,9 @@ const projectAddCommand = Command.make("add", {
         Effect.fn("projectAddMutation")(function* ({ dispatch }) {
           const path = yield* Path.Path;
           const workspaceRoot = yield* normalizeWorkspaceRootForProjectCommand(flags.workspaceRoot);
+          if (workspaceRoot !== workspaceRoot.trimEnd()) {
+            return yield* new ProjectPathTrailingWhitespaceError({ operation: "addProject" });
+          }
           const homeDirectory = yield* HostProcess.HomeDirectory;
           const trackedFolders = flags.track
             .map((folder) => {
