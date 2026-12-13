@@ -17,7 +17,12 @@ import {
 } from "@t3tools/shared/databaseMigrationLog";
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
-import { BUILD_MIGRATION_HEAD, migrationManifest, runMigrations } from "./Migrations.ts";
+import {
+  BUILD_MIGRATION_HEAD,
+  checkMigrations,
+  migrationManifest,
+  runMigrations,
+} from "./Migrations.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = BUILD_MIGRATION_HEAD + 1;
@@ -42,7 +47,7 @@ describe("runMigrations", () => {
   it.effect("adds explicit grouping after peer-link reachability errors", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 135 });
+      yield* runMigrations({ toMigrationInclusive: 136 });
       const before = yield* history;
       yield* sql`
         INSERT INTO projection_projects
@@ -50,8 +55,8 @@ describe("runMigrations", () => {
         VALUES ('sdk-project', 'SDK', 1, '/work/sdk', '[]', '2026-10-27', '2026-10-28', '2026-10-27', '2026-10-28')
       `;
 
-      assert.deepStrictEqual(yield* runMigrations(), [[136, "ProjectGroupingIdentity"]]);
-      assert.deepStrictEqual(yield* history, [...before, [136, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* runMigrations(), [[137, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* history, [...before, [137, "ProjectGroupingIdentity"]]);
       assert.deepStrictEqual(
         yield* sql`SELECT project_id, title, has_custom_title, workspace_root, pinned_at, archived_at, grouping_identity FROM projection_projects`,
         [
@@ -81,7 +86,7 @@ describe("runMigrations", () => {
 
   it.effect("upgrades published fork grouping without losing project identity", () =>
     Effect.forEach(
-      [81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123, 126, 127, 129, 134, 135],
+      [81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123, 126, 127, 129, 134, 135, 136],
       (groupingId) =>
         Effect.gen(function* () {
           const sql = yield* SqlClient.SqlClient;
@@ -91,6 +96,11 @@ describe("runMigrations", () => {
           yield* sql`INSERT INTO projection_projects
         (project_id, title, workspace_root, scripts_json, created_at, updated_at, grouping_identity)
         VALUES ('existing-copy', 'SDK', '/work/sdk', '[]', '2026-10-27', '2026-10-28', 'shared-sdk')`;
+          const before = yield* history;
+          yield* sql`PRAGMA query_only = ON`;
+          assert.strictEqual((yield* checkMigrations()).latest, groupingId - 1);
+          assert.deepStrictEqual(yield* history, before);
+          yield* sql`PRAGMA query_only = OFF`;
           assert.deepStrictEqual(
             yield* runMigrations(),
             migrationManifest.filter(([id]) => id >= groupingId),
