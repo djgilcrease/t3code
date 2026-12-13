@@ -126,7 +126,11 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           kind={activeEnvironment?.machine ?? "server"}
           className="size-3 shrink-0"
         />
-        <ComposerContextLabel><span dir={activeEnvironment ? textDirection(activeEnvironment.label) : undefined}>{activeEnvironment?.label ?? gt`Run on`}</span></ComposerContextLabel>
+        <ComposerContextLabel>
+          <span dir={activeEnvironment ? textDirection(activeEnvironment.label) : undefined}>
+            {activeEnvironment?.label ?? gt`Run on`}
+          </span>
+        </ComposerContextLabel>
       </span>
     );
     return (
@@ -185,7 +189,9 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
             />
           )}
           <ComposerContextLabel>
-            <span dir={triggerLabel ? textDirection(triggerLabel) : undefined}><SelectValue /></span>
+            <span dir={triggerLabel ? textDirection(triggerLabel) : undefined}>
+              <SelectValue />
+            </span>
           </ComposerContextLabel>
         </SharedTooltipTrigger>
         <SelectPopup
@@ -236,7 +242,9 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
                   >
                     <span className="flex w-full min-w-0 items-center gap-1.5">
                       <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
-                      <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>{env.label}</span>
+                      <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
+                        {env.label}
+                      </span>
                       <ProjectPinButton
                         name={env.label}
                         pinned={env.pinned === true}

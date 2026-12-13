@@ -17,7 +17,14 @@ import {
 } from "@t3tools/shared/databaseMigrationLog";
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
-import { BUILD_MIGRATION_HEAD, migrationManifest, runMigrations } from "./Migrations.ts";
+import {
+  BUILD_MIGRATION_HEAD,
+  checkMigrations,
+  migrationManifest,
+  runMigrations,
+} from "./Migrations.ts";
+
+import notificationJournal from "./Migrations/137_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = BUILD_MIGRATION_HEAD + 1;
@@ -44,7 +51,7 @@ describe("runMigrations", () => {
       const sql = yield* SqlClient.SqlClient;
       yield* runMigrations({ toMigrationInclusive: 54 });
       yield* sql`
-        INSERT INTO effect_sql_migrations (migration_id, name) VALUES (55, 'FutureMainMigration')
+        INSERT INTO effect_sql_migrations (migration_id, name) VALUES (55, 'FutureMainMigration'), (81, 'NotificationJournal')
       `;
       const before = yield* history;
 
@@ -55,6 +62,139 @@ describe("runMigrations", () => {
       assert.include(String(exit), "55_OrchestrationV2 (recorded: FutureMainMigration)");
       assert.deepStrictEqual(yield* history, before);
       assert.strictEqual(yield* v2TableCount, 0);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
+  it.effect.each([
+    81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
+    136,
+  ])("upgrades the published notification journal at id %s without losing events", (id) =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations({ toMigrationInclusive: id - 1 });
+      yield* notificationJournal;
+      yield* sql`INSERT INTO effect_sql_migrations (migration_id, name) VALUES (${id}, 'NotificationJournal')`;
+      yield* sql`INSERT INTO notification_journal (event_id, payload_json) VALUES ('retained', '{}')`;
+
+      if (id === 134) {
+        yield* sql`
+          INSERT INTO orchestration_v2_projection_messages (
+            message_id, thread_id, role, streaming, created_at, updated_at, payload_json, search_text
+          ) VALUES (
+            'retained-link', 'thread:links', 'user', 0, '2026-12-09', '2026-12-09',
+            ${JSON.stringify({ text: String.raw`See [v1\.2 \#3](https://release.dev/n)` })}, NULL
+          )
+        `;
+      }
+      if (id === 120) {
+        yield* sql`INSERT INTO peer_environment_links (environment_id, secret_name, label, urls_json, access, linked_at, expires_at, last_error)
+            VALUES ('retained-peer', 'peer-secret', 'Box', '[]', 'auto', '2026-11-01', '2026-12-01', 'Box did not answer.')`;
+      }
+      const before = yield* history;
+      yield* sql`PRAGMA query_only = ON`;
+      yield* checkMigrations();
+      assert.deepStrictEqual(yield* history, before);
+      yield* sql`PRAGMA query_only = OFF`;
+      assert.deepStrictEqual(
+        yield* runMigrations(),
+        migrationManifest.filter(([migrationId]) => migrationId >= id),
+      );
+      assert.deepStrictEqual(yield* history, migrationManifest);
+      if (id === 135) {
+        const gateColumns = yield* sql<{
+          readonly name: string;
+        }>`PRAGMA table_info(scheduled_tasks)`;
+        assert.include(
+          gateColumns.map((column) => column.name),
+          "gate_script",
+        );
+        assert.deepStrictEqual(yield* runMigrations(), []);
+      }
+      if (id === 134) {
+        assert.deepStrictEqual(
+          yield* sql`SELECT search_text FROM orchestration_v2_projection_messages WHERE message_id = 'retained-link'`,
+          [{ search_text: "See v1.2 #3" }],
+        );
+        assert.deepStrictEqual(yield* runMigrations(), []);
+      }
+
+      const columns = yield* sql<{
+        readonly name: string;
+      }>`PRAGMA table_info(orchestration_v2_projection_messages)`;
+      assert.include(
+        columns.map((column) => column.name),
+        "search_text",
+      );
+      const indexes = yield* sql<{
+        readonly name: string;
+      }>`SELECT name FROM sqlite_master WHERE type = 'index'`;
+      for (const name of [
+        "orchestration_v2_projection_nodes_parent_idx",
+        "orchestration_v2_projection_nodes_provider_turn_idx",
+        "orchestration_v2_projection_turn_items_provider_turn_idx",
+      ])
+        assert.notInclude(
+          indexes.map((index) => index.name),
+          name,
+        );
+      for (const name of [
+        "orchestration_v2_projection_turn_items_usage_limit_idx",
+        "orchestration_v2_projection_messages_deferred_command_idx",
+        "orchestration_v2_projection_subagents_routable_idx",
+        "orchestration_v2_projection_context_transfers_fork_idx",
+        "orchestration_v2_projection_runs_delegated_task_idx",
+        "orchestration_v2_projection_messages_delegated_task_idx",
+        "orchestration_v2_projection_runs_hidden_items_idx",
+        "agent_feedback_run_idx",
+        "orchestration_v2_projection_run_attempts_superseded_idx",
+        "orchestration_v2_projection_runs_scheduled_prompt_idx",
+        "orchestration_v2_projection_runs_restart_continuation_idx",
+      ])
+        assert.include(
+          indexes.map((index) => index.name),
+          name,
+        );
+      const countColumns = yield* sql<{
+        readonly name: string;
+      }>`PRAGMA table_info(orchestration_v2_projection_thread_item_counts)`;
+      assert.deepStrictEqual(
+        countColumns.map((column) => column.name),
+        ["thread_id", "item_count"],
+      );
+      assert.isTrue(
+        (yield* sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'layout_command_approvals'`)
+          .length === 1,
+      );
+      const feedbackColumns = yield* sql<{
+        readonly name: string;
+      }>`PRAGMA table_info(agent_feedback)`;
+      assert.include(
+        feedbackColumns.map((column) => column.name),
+        "error_code",
+      );
+      if (id === 120) {
+        const peer =
+          yield* sql`SELECT last_error FROM peer_environment_links WHERE environment_id = 'retained-peer'`;
+        assert.deepStrictEqual(peer, [{ last_error: null }]);
+      }
+      assert.isTrue(
+        (yield* sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'workflow_opened_run_receipts'`)
+          .length === 1,
+      );
+      const scheduledColumns = yield* sql<{
+        readonly name: string;
+      }>`PRAGMA table_info(scheduled_tasks)`;
+      assert.include(
+        scheduledColumns.map((column) => column.name),
+        "pending_outcome_thread_id",
+      );
+      assert.include(
+        scheduledColumns.map((column) => column.name),
+        "pending_outcome_message_id",
+      );
+      const events = yield* sql`SELECT event_id, payload_json FROM notification_journal`;
+      assert.deepStrictEqual(events, [{ event_id: "retained", payload_json: "{}" }]);
+      assert.deepStrictEqual(yield* runMigrations(), []);
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
