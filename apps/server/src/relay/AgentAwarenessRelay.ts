@@ -1,3 +1,4 @@
+import { turnItemUpdateCanEndBackgroundWork } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { makeForegroundWorkTracker } from "../orchestration-v2/foregroundWork.ts";
 import type { AgentAwarenessThread } from "../orchestration-v2/ProjectionStore.ts";
 import {
@@ -18,6 +19,7 @@ import {
   type SubagentRequestAwareness,
   projectThreadAwarenessV2,
   subagentUserWait,
+  turnItemCanChangeUserWait,
 } from "@t3tools/shared/agentAwareness";
 import { makeDrainableWorker } from "@t3tools/shared/DrainableWorker";
 import { withRelayClientTracing } from "@t3tools/shared/relayTracing";
@@ -139,7 +141,6 @@ function shouldPublishAgentAwarenessEvent(
       return false;
   }
 }
-
 
 export const makeAgentAwarenessPublishWorker = Effect.fnUntraced(function* <R>(
   publish: (threadId: ThreadId) => Effect.Effect<void, never, R>,
@@ -1184,7 +1185,6 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
         Stream.runForEach(threads.streamDomainEvents, (event) => {
           const threadId = eventThreadId(event);
           if (!shouldPublishAgentAwarenessEvent(event, isForegroundItem(event))) {
-
             return Effect.void;
           }
           return Effect.logDebug("agent activity publishing queued thread publish", {

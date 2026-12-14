@@ -1739,6 +1739,14 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         endpoint: "http://127.0.0.1:43123/mcp",
         authorizationHeader: "Bearer secret-codex-token",
         browserToolsAvailable: true,
+        additionalServers: {
+          "mcp-manager-database": {
+            transport: "stdio",
+            command: "db-server",
+            args: ["--read-only"],
+            environment: { TOKEN: "private-db-token" },
+          },
+        },
         tools: {
           servers: [
             {
@@ -1828,6 +1836,11 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         http_headers: {},
       });
       assert.equal(config["mcp_servers.remote.enabled"], false);
+      assert.deepEqual(config["mcp_servers.mcp-manager-database"], {
+        command: "db-server",
+        args: ["--read-only"],
+        env: { TOKEN: "private-db-token" },
+      });
       assert.deepEqual(config["mcp_servers.linear"], {
         url: "https://mcp.linear.app/mcp",
         http_headers: { Authorization: "Bearer lin" },

@@ -1,9 +1,12 @@
+import { pluginTestHost } from "../plugins/pluginTestHost.ts";
+import * as PluginRegistry from "../plugins/PluginRegistry.ts";
 import * as NetAddress from "effect/net/NetAddress";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import {
   EnvironmentId,
+  PluginError,
   EventId,
   type ModelSelection,
   type OrchestrationV2AppThread,
@@ -721,6 +724,7 @@ function layerTest(input: {
   readonly portDiscoveryLayer?: Layer.Layer<PortScanner.PortDiscovery>;
   readonly commandOutputLayer?: Layer.Layer<CommandOutputHub.CommandOutputHub>;
   readonly toolCallSweepGate?: ToolCallSweepGate;
+  readonly pluginRegistryLayer?: Layer.Layer<PluginRegistry.PluginRegistry>;
 }) {
   const layerConfiguredEventSink =
     input.flakyReleaseWrites !== undefined
@@ -858,6 +862,7 @@ function layerTest(input: {
           ...(input.toolCallSweepGate === undefined
             ? []
             : [layerGatedToolCallSweepProjectionStore(input.toolCallSweepGate)]),
+          ...(input.pluginRegistryLayer === undefined ? [] : [input.pluginRegistryLayer]),
         ),
       ),
     ),
@@ -908,7 +913,7 @@ const layerPausingMcpRegistry = (pause: {
     }),
   ).pipe(Layer.provide(layerTestMcpRegistry));
 
-const seedBrowserAccessProject = (projectId: ProjectId) =>
+const seedBrowserAccessProject = (projectId: ProjectId, workspaceRoot = process.cwd()) =>
   Effect.gen(function* () {
     const projects = yield* ProjectStore.ProjectStoreV2;
     const at = "2026-01-01T00:00:00.000Z";
@@ -926,7 +931,7 @@ const seedBrowserAccessProject = (projectId: ProjectId) =>
       payload: {
         projectId,
         title: "Browser access project",
-        workspaceRoot: process.cwd(),
+        workspaceRoot,
         defaultModelSelection: null,
         scripts: [],
         createdAt: at,

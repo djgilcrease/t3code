@@ -24,7 +24,7 @@ import {
   runMigrations,
 } from "./Migrations.ts";
 
-import notificationJournal from "./Migrations/137_NotificationJournal.ts";
+import notificationJournal from "./Migrations/146_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = BUILD_MIGRATION_HEAD + 1;
@@ -67,7 +67,7 @@ describe("runMigrations", () => {
 
   it.effect.each([
     81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
-    136,
+    136, 137,
   ])("upgrades the published notification journal at id %s without losing events", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -90,6 +90,12 @@ describe("runMigrations", () => {
         yield* sql`INSERT INTO peer_environment_links (environment_id, secret_name, label, urls_json, access, linked_at, expires_at, last_error)
             VALUES ('retained-peer', 'peer-secret', 'Box', '[]', 'auto', '2026-11-01', '2026-12-01', 'Box did not answer.')`;
       }
+      if (id === 137) {
+        const indexes = yield* sql<{
+          readonly sql: string;
+        }>`SELECT sql FROM sqlite_master WHERE name = 'orchestration_v2_effect_outbox_claim_idx'`;
+        assert.include(indexes[0]?.sql, "lease_expires_at");
+      }
       const before = yield* history;
       yield* sql`PRAGMA query_only = ON`;
       yield* checkMigrations();
@@ -100,6 +106,12 @@ describe("runMigrations", () => {
         migrationManifest.filter(([migrationId]) => migrationId >= id),
       );
       assert.deepStrictEqual(yield* history, migrationManifest);
+      if (id === 137) {
+        const indexes = yield* sql<{
+          readonly sql: string;
+        }>`SELECT sql FROM sqlite_master WHERE name = 'orchestration_v2_effect_outbox_claim_idx'`;
+        assert.include(indexes[0]?.sql, "status, available_at, created_at, effect_id");
+      }
       if (id === 135) {
         const gateColumns = yield* sql<{
           readonly name: string;

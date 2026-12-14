@@ -754,8 +754,17 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
   } as const;
 
   it("pre-approves only read-only t3-code tools in a read-only sandbox and matches toolkit annotations", () => {
-    const mcpSession = makeMcpSession(ThreadId.make("thread-claude-mcp-read-only"));
+    const mcpSession = makeMcpSession(ThreadId.make("thread-claude-mcp-read-only"), {
+      additionalServers: {
+        "mcp-manager-database": {
+          transport: "http",
+          url: "https://database.invalid/mcp",
+          headers: { "X-Key": "private-db-token" },
+        },
+      },
+    });
     const overrides = ClaudeAdapter.claudeMcpQueryOverrides({
+
       mcpSession,
       readOnlySandbox: true,
       allowedTools: [...ClaudeAdapter.CLAUDE_READ_ONLY_ALLOWED_TOOLS],
@@ -765,7 +774,14 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         ...ClaudeAdapter.CLAUDE_READ_ONLY_ALLOWED_TOOLS,
         ...ClaudeAdapter.CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS,
       ],
-      mcpServers: T3_MCP_SERVERS,
+      mcpServers: {
+        ...T3_MCP_SERVERS,
+        "mcp-manager-database": {
+          type: "http",
+          url: "https://database.invalid/mcp",
+          headers: { "X-Key": "private-db-token" },
+        },
+      },
     });
     assert.isFalse(overrides.allowedTools?.includes(ClaudeAdapter.CLAUDE_T3_MCP_TOOL_WILDCARD));
 
