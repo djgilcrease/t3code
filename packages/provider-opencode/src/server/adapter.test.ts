@@ -3175,7 +3175,7 @@ it.effect.each([false, true])(
       yield* Effect.addFinalizer(() => Effect.sync(() => nativeEvents.close()));
       const adapter = yield* makeOpenCodeAdapterV2({
         instanceId,
-        settings: OPENCODE_TEST_SETTINGS,
+        settings: TEST_SETTINGS,
         environment: {},
       }).pipe(
         Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, {
@@ -3197,7 +3197,7 @@ it.effect.each([false, true])(
           threadId,
           providerSessionId: ProviderSessionId.make("opencode-plugin-mcp"),
           modelSelection: { instanceId, model: "default" },
-          runtimePolicy: runtimePolicy("full-access"),
+          runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: null },
         })
         .pipe(Effect.exit);
       assert.equal(Exit.isFailure(opened), external);
@@ -3226,12 +3226,5 @@ it.effect.each([false, true])(
               },
             ],
       );
-    }).pipe(
-      Effect.scoped,
-      Effect.provide([
-        NodeServices.layer,
-        layerSession,
-        TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)),
-      ]),
-    ),
+    }).pipe(Effect.scoped, Effect.provide(testLayer)),
 );
