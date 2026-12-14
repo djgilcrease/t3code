@@ -1879,6 +1879,14 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
             );
             return session;
           }),
+        additionalServers: {
+          "mcp-manager-database": {
+            transport: "stdio",
+            command: "db-server",
+            args: ["--read-only"],
+            environment: { TOKEN: "private-db-token" },
+          },
+        },
         tools: {
           servers: [
             {
@@ -2019,6 +2027,11 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       // A command it already has under that name stays a command, not a relay address.
       assert.deepEqual(relayed, ["managed", "devtools"]);
       assert.equal(config["mcp_servers.remote.enabled"], false);
+      assert.deepEqual(config["mcp_servers.mcp-manager-database"], {
+        command: "db-server",
+        args: ["--read-only"],
+        env: { TOKEN: "private-db-token" },
+      });
       assert.deepEqual(config["mcp_servers.linear"], {
         url: "https://mcp.linear.app/mcp",
         http_headers: { Authorization: "Bearer lin" },
