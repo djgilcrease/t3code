@@ -127,6 +127,7 @@ const makeIsolatedSupport = (prefix: string) => {
   const layerProjectService = ProjectService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        CommandReceiptStore.layer,
         layerProjectStore,
         layerProjectionStore,
         layerEventSink,

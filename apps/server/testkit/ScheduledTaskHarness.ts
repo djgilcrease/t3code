@@ -185,6 +185,7 @@ function makeScheduledTaskDepsLayer(options: ScheduledTaskDepsOptions = {}) {
   const layerProjectService = ProjectService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        CommandReceiptStore.layer,
         ProjectStore.layer,
         ProjectionStore.layer,
         layerEventSink,

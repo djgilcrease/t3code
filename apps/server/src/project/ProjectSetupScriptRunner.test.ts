@@ -241,6 +241,7 @@ const makeHarness = Effect.fn(function* (options: {
   const layerProjectService = ProjectService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        CommandReceiptStore.layer,
         ProjectStore.layer,
         layerProjectionStore,
         layerEventSink,
