@@ -223,6 +223,7 @@ const makeLayerServices = (provider: ProviderDriverKind) => {
   const layerProjectService = ProjectService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        layerReceipts,
         ProjectStore.layer,
         layerEnrichment,
         WorkspacePaths.layer,

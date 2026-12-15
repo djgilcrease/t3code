@@ -318,6 +318,7 @@ const makeImporter = Effect.fn(function* (
   const layerProjectService = ProjectService.layer.pipe(
     Layer.provide(
       Layer.mergeAll(
+        CommandReceiptStore.layer,
         layerProjectStore,
         layerSeedProject,
         Layer.succeed(ProjectionStore.ProjectionStoreV2, projections),
