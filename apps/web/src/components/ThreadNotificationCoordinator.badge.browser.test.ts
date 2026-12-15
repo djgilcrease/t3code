@@ -547,6 +547,7 @@ it("keeps builtin pending alerts when plugin sound policy changes and restores p
   await using app = setup();
   app.start();
   state.shells.set("one", shell({ hasPendingApprovals: true }));
+  await vi.waitFor(() => expect(TestNotification.sent).toHaveLength(1));
   const pending = TestNotification.sent[0]!;
   const plugin = {
     id: "router",
@@ -577,8 +578,10 @@ it("keeps builtin pending alerts when plugin sound policy changes and restores p
       latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:05:00.000Z" },
     }),
   );
+  await vi.waitFor(() =>
+    expect(state.sound).toHaveBeenCalledWith("completion", expect.any(Function)),
+  );
   expect(TestNotification.sent).toHaveLength(1);
-  expect(state.sound).toHaveBeenCalledWith("completion", expect.any(Function));
   registry.set(catalogsAtom, [
     {
       environmentId: "one",
@@ -593,8 +596,10 @@ it("keeps builtin pending alerts when plugin sound policy changes and restores p
       latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:05:01.000Z" },
     }),
   );
-  expect(TestNotification.sent.map((item) => item.title)).toEqual([
-    "Approval needed",
-    "Thread completed",
-  ]);
+  await vi.waitFor(() =>
+    expect(TestNotification.sent.map((item) => item.title)).toEqual([
+      "Approval needed",
+      "Thread completed",
+    ]),
+  );
 });
