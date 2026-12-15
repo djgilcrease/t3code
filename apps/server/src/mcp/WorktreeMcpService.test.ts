@@ -1,3 +1,4 @@
+import * as WorktreeRemovalService from "../workspace/WorktreeRemovalService.ts";
 import { describe, expect, it, vi } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -348,6 +349,7 @@ const makeHarness = (options: HarnessOptions = {}) => {
   );
 
   const layer = WorktreeMcpService.layer.pipe(
+    Layer.provide(Layer.fresh(WorktreeRemovalService.layer)),
     Layer.provide(layerSeed),
     Layer.provide(layerWrappedThreads),
     Layer.provide(layerWrappedGit),

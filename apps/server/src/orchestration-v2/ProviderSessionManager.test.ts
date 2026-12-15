@@ -3722,3 +3722,134 @@ it.effect("ProviderSessionManagerV2 sends the feedback mode with every turn it s
     );
   }),
 );
+
+it.effect("resolves plugin MCP policies separately for projects sharing one provider process", () =>
+  Effect.gen(function* () {
+    const state = yield* Ref.make(emptyState);
+    const observed: Array<import("@t3tools/contracts").PluginMcpContext> = [];
+    const unavailable = yield* Ref.make(false);
+    const enabled = yield* Ref.make(true);
+    const pluginRegistryLayer = pluginTestHost([
+      {
+        apiVersion: 1,
+        id: "test",
+        name: "Test",
+        version: "1.0.0",
+        activate: () =>
+          Effect.succeed({
+            mcpServers: (context) =>
+              Effect.gen(function* () {
+                if (yield* Ref.get(unavailable))
+                  return yield* new PluginError({
+                    operation: "mcp-plugin-unavailable",
+                    cause: null,
+                  });
+                observed.push(context);
+                if (!(yield* Ref.get(enabled))) return {};
+                return {
+                  "test-database": {
+                    transport: "http" as const,
+                    url: "https://database.invalid/mcp",
+                    headers: { "X-Project": context.projectDirectory ?? "missing" },
+                  },
+                };
+              }),
+          }),
+      },
+    ]).pipe(Layer.orDie);
+    yield* Effect.gen(function* () {
+      const eventSink = yield* EventSink.EventSinkV2;
+      const ids = yield* IdAllocator.IdAllocatorV2;
+      const manager = yield* ProviderSessionManager.ProviderSessionManagerV2;
+      const sessions = yield* McpProviderSessions.McpProviderSessions;
+      const now = yield* DateTime.now;
+      const first = ThreadId.make("plugin-project-a"),
+        second = ThreadId.make("plugin-project-b");
+      const providerSessionId = yield* ids.allocate.providerSession({
+        providerInstanceId: modelSelection.instanceId,
+        threadId: first,
+      });
+      let runtime: ProviderAdapter.ProviderAdapterSessionRuntime | undefined;
+      for (const threadId of [first, second]) {
+        const projectId = ProjectId.make(`project-${threadId}`);
+        yield* seedBrowserAccessProject(projectId, `/projects/${projectId}`);
+        yield* eventSink.write({
+          events: [yield* makeThreadCreatedEvent({ idAllocator: ids, threadId, projectId, now })],
+        });
+        runtime = yield* manager.open({
+          threadId,
+          providerSessionId,
+          modelSelection,
+          runtimePolicy,
+        });
+      }
+      assert.equal((yield* Ref.get(state)).openCount, 1);
+      assert.deepEqual(
+        observed.map((context) => ({
+          provider: context.provider,
+          instanceId: context.instanceId,
+          projectDirectory: context.projectDirectory,
+          cwd: context.cwd,
+        })),
+        [first, second].map((id) => ({
+          provider: "codex",
+          instanceId: "codex",
+          projectDirectory: `/projects/project-${id}`,
+          cwd: process.cwd(),
+        })),
+      );
+      const a = yield* sessions.read(first),
+        b = yield* sessions.read(second);
+      assert.notEqual(a?.authorizationHeader, b?.authorizationHeader);
+      assert.deepEqual(a?.additionalServers?.["test-database"], {
+        transport: "http",
+        url: "https://database.invalid/mcp",
+        headers: { "X-Project": `/projects/project-${first}` },
+      });
+      assert.deepEqual(b?.additionalServers?.["test-database"], {
+        transport: "http",
+        url: "https://database.invalid/mcp",
+        headers: { "X-Project": `/projects/project-${second}` },
+      });
+      yield* Ref.set(enabled, false);
+      yield* manager.detach({ providerSessionId, threadId: first, detail: "Workspace changed." });
+      yield* manager.open({ threadId: first, providerSessionId, modelSelection, runtimePolicy });
+      assert.deepEqual((yield* sessions.read(first))?.additionalServers, {});
+      yield* Ref.set(unavailable, true);
+      const third = ThreadId.make("plugin-project-c");
+      yield* eventSink.write({
+        events: [
+          yield* makeThreadCreatedEvent({
+            idAllocator: ids,
+            threadId: third,
+            projectId: ProjectId.make("project-c"),
+            now,
+          }),
+        ],
+      });
+      assert.equal(
+        (yield* runtime!
+          .ensureThread({ threadId: third, modelSelection, runtimePolicy })
+          .pipe(Effect.flip))._tag,
+        "ProviderAdapterOpenSessionError",
+      );
+      assert.isUndefined(yield* sessions.read(third));
+      assert.equal((yield* Ref.get(state)).openCount, 1);
+    }).pipe(
+      Effect.provide(
+        layerTest({
+          state,
+          idleTimeoutMs: 1_000,
+          capabilities: {
+            ...CodexCapabilities,
+            sessions: {
+              ...CodexCapabilities.sessions,
+              supportsMultipleProviderThreadsPerSession: true,
+            },
+          },
+          pluginRegistryLayer,
+        }),
+      ),
+    );
+  }).pipe(Effect.scoped),
+);

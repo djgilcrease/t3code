@@ -1,3 +1,7 @@
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
+import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
+import * as WorktreeRemovalService from "../workspace/WorktreeRemovalService.ts";
+import { layerPluginRuntime } from "../plugins/pluginTestHost.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
@@ -284,10 +288,22 @@ const layerGit = Layer.mergeAll(GitManager.layer, PullRequestReviewGuideService.
 
 const layerGitWorkflow = GitWorkflowService.layer.pipe(Layer.provideMerge(layerGit));
 
+const layerManagedWorktrees = WorktreeRemovalService.layer.pipe(
+  Layer.provideMerge(
+    ProviderReplayHarness.layerWithRegistry(
+      { name: "agent-context-budget" },
+      ProviderAdapterRegistry.layerFromAdapters([]),
+      { databaseLayer: SqlitePersistence.layerMemory, runEffectWorker: false },
+    ),
+  ),
+  Layer.provideMerge(layerPluginRuntime),
+  Layer.provideMerge(layerGitWorkflow),
+);
+
 const layerVcsStatusAndTasks = Layer.mergeAll(
   VcsStatusBroadcaster.layer.pipe(Layer.provide(VcsStatusBroadcaster.layerAutoPullPolicy)),
   TaskFolders.layer,
-).pipe(Layer.provideMerge(layerGitWorkflow));
+).pipe(Layer.provideMerge(layerManagedWorktrees));
 
 const layerRuntime = RuntimeLayer.layerProduction.pipe(Layer.provideMerge(layerVcsStatusAndTasks));
 
@@ -308,6 +324,7 @@ const layerPeersAndHandoff = Layer.mergeAll(
 ).pipe(Layer.provideMerge(layerPeerForwarding));
 
 const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
+  Layer.provideMerge(layerPluginRuntime),
   Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
   Layer.provide(PullRequestSyncReactor.layer),
   Layer.provide(layerPeersAndHandoff),

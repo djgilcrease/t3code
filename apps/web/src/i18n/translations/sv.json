@@ -41286,5 +41286,11 @@
   "9eeb8987a4a4976c": "uppdatera",
   "14aeabb5bff41752": "ta bort",
   "fc3918978b9ae370": "starta om",
-  "461737b7013677e2": "krasch"
+  "461737b7013677e2": "krasch",
+  "dbc48affc691e589": "Listade tillägg",
+  "3cd59b6115ddf8f2": "Försökte lista tillägg",
+  "c31f993644963ceb": "Läste tilläggsdata",
+  "787c9ef146bb1c03": "Försökte läsa tilläggsdata",
+  "42c2c5ef9f173729": "Körde tilläggskommandon",
+  "6bb4caa76b5aa4b7": "Försökte köra tilläggskommandon"
 }

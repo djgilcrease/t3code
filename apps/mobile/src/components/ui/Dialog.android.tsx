@@ -91,7 +91,6 @@ export function alert(...[title, message, buttons, options]: Parameters<typeof A
   deliverClientNotice(notice);
   if (!clientNoticeInApp(notice)) return;
   submitRequest({ kind: "alert", request: { title, message, buttons, options } });
-
 }
 
 export function choose(title: string, choices: readonly AlertButton[]): void {

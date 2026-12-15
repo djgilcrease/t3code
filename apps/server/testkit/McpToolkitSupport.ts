@@ -1,3 +1,7 @@
+import { type GitCommandError, type PluginLifecycleEvent } from "@t3tools/contracts";
+import { WorktreeLifecycle } from "../src/vcs/WorktreeLifecycle.ts";
+import { layerPluginRuntime } from "../src/plugins/pluginTestHost.ts";
+import * as WorktreeRemovalService from "../src/workspace/WorktreeRemovalService.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { EnvironmentId, ProviderThreadId, ProviderTurnId } from "@t3tools/contracts/baseSchemas";
@@ -110,7 +114,7 @@ const layerFoundation = Layer.mergeAll(
   Scheduler.layer,
 );
 
-const layerVcsBase = Layer.mergeAll(GitVcsDriver.layer, VcsDriverRegistry.layer).pipe(
+const layerVcsBase = Layer.mergeAll(Layer.fresh(GitVcsDriver.layer), VcsDriverRegistry.layer).pipe(
   Layer.provideMerge(layerFoundation),
 );
 
@@ -137,12 +141,17 @@ const layerProjectAndGit = Layer.mergeAll(
   Layer.fresh(HandoffImport.layer),
 ).pipe(Layer.provideMerge(layerVcsDerived));
 
+const layerManagedGit = WorktreeRemovalService.layer.pipe(
+  Layer.provideMerge(layerPluginRuntime),
+  Layer.provideMerge(layerProjectAndGit),
+);
+
 const layerWorkspaceServices = Layer.mergeAll(
   ProjectService.layer,
   SourceControlRepositoryService.layer,
   TextGeneration.layer,
   Layer.fresh(TaskFolders.layer),
-).pipe(Layer.provideMerge(layerProjectAndGit));
+).pipe(Layer.provideMerge(layerManagedGit));
 
 const layerProjectOrchestration = Layer.mergeAll(
   ProjectCloneTracker.layer,
@@ -173,6 +182,9 @@ const defaultEnvironmentDescriptor: ExecutionEnvironmentDescriptor = {
 };
 
 export const makeMcpTestBaseLayer = (options?: {
+  readonly worktreeLifecycle?: (
+    event: PluginLifecycleEvent,
+  ) => Effect.Effect<void, GitCommandError>;
   readonly prefix?: string;
   readonly name?: string;
   readonly baseDir?: string;
@@ -240,6 +252,9 @@ export const makeMcpTestBaseLayer = (options?: {
     Layer.provide(FetchHttpClient.layer),
   );
   const layerBase = layerMcpToolkitSupport.pipe(
+    Layer.provide(
+      Layer.succeed(WorktreeLifecycle, options?.worktreeLifecycle ?? (() => Effect.void)),
+    ),
     Layer.provideMerge(layerPeerLinks),
     Layer.provideMerge(layerEnv),
     Layer.provideMerge(layerThreads),

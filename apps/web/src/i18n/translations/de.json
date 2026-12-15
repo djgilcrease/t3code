@@ -41353,5 +41353,11 @@
   "9eeb8987a4a4976c": "aktualisieren",
   "14aeabb5bff41752": "entfernen",
   "fc3918978b9ae370": "neu starten",
-  "461737b7013677e2": "Absturz"
+  "461737b7013677e2": "Absturz",
+  "dbc48affc691e589": "Plugins aufgelistet",
+  "3cd59b6115ddf8f2": "Versucht, Plugins aufzulisten",
+  "c31f993644963ceb": "Plugin-Daten gelesen",
+  "787c9ef146bb1c03": "Versucht, Plugin-Daten zu lesen",
+  "42c2c5ef9f173729": "Plugin-Befehle ausgeführt",
+  "6bb4caa76b5aa4b7": "Versucht, Plugin-Befehle auszuführen"
 }

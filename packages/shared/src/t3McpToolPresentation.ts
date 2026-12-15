@@ -6,6 +6,9 @@ export interface T3McpToolPresentation {
 }
 
 export type T3McpToolSummaryAction =
+  | "plugins-list"
+  | "plugin-read"
+  | "plugin-run"
   | "capabilities"
   | "delegate"
   | "task-status"
@@ -137,6 +140,9 @@ const PULL_REQUEST_SEARCH = tool(
 );
 
 const T3_MCP_TOOL_DEFINITIONS = {
+  t3_plugins_list: tool(["List", "Listing", "Listed", "plugins"], "plugins-list"),
+  t3_plugin_read: tool(["Read", "Reading", "Read", "plugin data"], "plugin-read"),
+  t3_plugin_run: tool(["Run", "Running", "Ran", "a plugin command"], "plugin-run"),
   link_pull_request: tool(
     ["Link", "Linking", "Linked", "a pull request"],
     "link-pr",
