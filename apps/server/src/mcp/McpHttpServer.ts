@@ -1,6 +1,8 @@
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import { graphemePrefix } from "@t3tools/shared/graphemes";
 import { hasThreadLinks } from "@t3tools/shared/threadLinks";
+import { PluginsToolkit } from "./toolkits/plugins/tools.ts";
+import * as PluginsHandlers from "./toolkits/plugins/handlers.ts";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -1971,6 +1973,7 @@ export const layerTools = Layer.mergeAll(
   layerEnvironmentToolkit,
   layerThemeToolkit,
   layerHomeWidgetToolkit,
+  servedToolkitRegistration(PluginsToolkit, PluginsHandlers.layer),
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,
   layerPullRequestsToolkit,

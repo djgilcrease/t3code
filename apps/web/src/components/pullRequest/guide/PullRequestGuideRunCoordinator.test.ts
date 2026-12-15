@@ -190,5 +190,4 @@ it("gives repeated guide outcomes distinct delivery identities while preserving 
     setToastNotificationRouter(undefined);
     vi.stubGlobal("document", originalDocument);
   }
-
 });

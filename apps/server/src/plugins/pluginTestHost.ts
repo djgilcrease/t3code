@@ -1,3 +1,5 @@
+import * as PluginManager from "./PluginManager.ts";
+import * as PluginPackages from "./PluginPackages.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { T3Plugin } from "@t3tools/contracts";
@@ -43,3 +45,9 @@ export const pluginTestHost = (plugins: readonly T3Plugin[]) =>
       );
     }),
   ).pipe(Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
+
+export const layerPluginRuntime = PluginManager.layer.pipe(
+  Layer.provide(PluginPackages.layer),
+  Layer.provideMerge(PluginRegistry.layer.pipe(Layer.provide(PluginModuleLoader.layer))),
+  Layer.provideMerge(ServerSecretStore.layer),
+);
