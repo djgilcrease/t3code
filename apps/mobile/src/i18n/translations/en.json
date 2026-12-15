@@ -25400,5 +25400,11 @@
       "i": 2,
       "v": "v"
     }
-  ]
+  ],
+  "dbc48affc691e589": "Listed plugins",
+  "3cd59b6115ddf8f2": "Tried to list plugins",
+  "c31f993644963ceb": "Read plugin data",
+  "787c9ef146bb1c03": "Tried to read plugin data",
+  "42c2c5ef9f173729": "Ran plugin commands",
+  "6bb4caa76b5aa4b7": "Tried to run plugin commands"
 }

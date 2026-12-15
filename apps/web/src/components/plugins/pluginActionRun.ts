@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "../../i18n/messages";
+import { getMessages, msg } from "gt-react";
 import {
   pluginStatusActionInput,
   runPluginAction,
@@ -47,6 +46,7 @@ export const usePluginActionRun = create<{ run: PluginActionRun | null }>(() => 
 let cancel: AbortController | null = null;
 
 async function execute(run: PluginActionRun, step: PluginActionStep): Promise<PluginActionReply> {
+  const m = await getMessages();
   const target = EnvironmentId.make(step.environmentId);
   const entry =
     target === run.environmentId
@@ -81,7 +81,7 @@ async function execute(run: PluginActionRun, step: PluginActionStep): Promise<Pl
   return { ok: false, message: failure instanceof Error ? failure.message : null };
 }
 
-export function startPluginAction(destination: EnvironmentId | null) {
+export async function startPluginAction(destination: EnvironmentId | null) {
   const run = usePluginActionRun.getState().run;
   if (run === null || run.phase === "running") return;
   const running: PluginActionRun = { ...run, phase: "running", notice: null, status: null };
@@ -92,6 +92,8 @@ export function startPluginAction(destination: EnvironmentId | null) {
     const now = usePluginActionRun.getState().run;
     return now?.phase === "running" && !controller.signal.aborted ? now : null;
   };
+  const m = await getMessages();
+  if (!current()) return;
   void runPluginAction({
     resolve: m,
     start: {
@@ -126,7 +128,7 @@ export function openPluginAction(request: {
   usePluginActionRun.setState({
     run: { ...request, phase: "ask", notice: null, status: null, dialog: asks },
   });
-  if (!asks) startPluginAction(null);
+  if (!asks) void startPluginAction(null);
 }
 
 export function closePluginAction() {

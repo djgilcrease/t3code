@@ -39590,5 +39590,11 @@
   "9eeb8987a4a4976c": "atualizar",
   "14aeabb5bff41752": "remover",
   "fc3918978b9ae370": "reiniciar",
-  "461737b7013677e2": "falha"
+  "461737b7013677e2": "falha",
+  "dbc48affc691e589": "Plugins listados",
+  "3cd59b6115ddf8f2": "Tentativa de listar plugins",
+  "c31f993644963ceb": "Dados dos plugins lidos",
+  "787c9ef146bb1c03": "Tentativa de ler dados dos plugins",
+  "42c2c5ef9f173729": "Comandos dos plugins executados",
+  "6bb4caa76b5aa4b7": "Tentativa de executar comandos dos plugins"
 }

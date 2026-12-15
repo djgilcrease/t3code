@@ -764,7 +764,6 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
       },
     });
     const overrides = ClaudeAdapter.claudeMcpQueryOverrides({
-
       mcpSession,
       readOnlySandbox: true,
       allowedTools: [...ClaudeAdapter.CLAUDE_READ_ONLY_ALLOWED_TOOLS],

@@ -489,6 +489,7 @@ const migrationEntries = [
   ],
   [167, "RemoteDelegatedTaskIndex", () => import("./Migrations/167_RemoteDelegatedTaskIndex.ts")],
   [168, "TurnPlanningIndexes", () => import("./Migrations/168_TurnPlanningIndexes.ts")],
+  [169, "NotificationJournal", () => import("./Migrations/169_NotificationJournal.ts")],
 ] as const;
 
 export const migrationManifest = migrationEntries.map(([id, name]) => [id, name] as const);
@@ -565,6 +566,38 @@ const manifestNames = new Map<number, string>(migrationManifest);
 export const BUILD_MIGRATION_HEAD = Math.max(...migrationManifest.map(([id]) => id));
 type MigrationRow = { readonly id: number; readonly name: string };
 
+const publishedJournalIds = new Set([
+  81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
+  136, 137, 146,
+]);
+
+const publishedJournal = (recorded: ReadonlyArray<MigrationRow>) => {
+  const latest = Math.max(0, ...recorded.map(({ id }) => id));
+  return recorded.find(
+    ({ id, name }) =>
+      id === latest && name === "NotificationJournal" && publishedJournalIds.has(id),
+  );
+};
+
+function reconciledPluginMigrationHistory(
+  recorded: ReadonlyArray<MigrationRow>,
+  throughId = BUILD_MIGRATION_HEAD,
+) {
+  const journal = publishedJournal(recorded);
+  if (!journal || journal.id > throughId) return recorded;
+  const replacement = manifestNames.get(journal.id);
+  if (!replacement) return recorded;
+  const reconciled = recorded.map((row) =>
+    row === journal ? { id: row.id, name: replacement } : row,
+  );
+  const names = new Map(reconciled.map(({ id, name }) => [id, name]));
+  return migrationManifest.every(
+    ([id, name]) => id < FIRST_V2_MIGRATION_ID || id > journal.id || names.get(id) === name,
+  )
+    ? reconciled
+    : recorded;
+}
+
 // A track switch is safe only when this build knows the recorded V2 history. Older
 // databases can have site-local migrations before V2, so those remain warnings.
 export function checkMigrationHistory(
@@ -581,14 +614,15 @@ export function checkMigrationHistory(
   }
 
   // Preview ids move before the migrator skips everything up to the highest recorded id.
-  const history =
+  const previewHistory =
     throughId < FIRST_V2_MIGRATION_ID ? recorded : reconciledV2PreviewHistory(recorded);
-  if (history === null) {
+  if (previewHistory === null) {
     return {
       reason:
         "Cannot upgrade V2 preview with unexpected later migrations. Start the build that wrote this database.",
     };
   }
+  const history = reconciledPluginMigrationHistory(previewHistory, throughId);
   const latest = history.at(-1)?.id ?? 0;
   const names = new Map(history.map(({ id, name }) => [id, name]));
   for (const [id, name] of migrationManifest) {
@@ -600,7 +634,12 @@ export function checkMigrationHistory(
       };
     }
   }
-  return { history, latest, preview: history !== recorded };
+  return {
+    history,
+    latest,
+    preview: previewHistory !== recorded,
+    journal: history !== previewHistory,
+  };
 }
 
 export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId?: number) {
@@ -608,7 +647,7 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
   const tables = yield* sql`
     SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'effect_sql_migrations'
   `;
-  if (tables.length === 0) return { latest: 0, preview: false };
+  if (tables.length === 0) return { latest: 0, preview: false, journal: false };
   const recorded = yield* sql<MigrationRow>`
     SELECT migration_id AS id, name FROM effect_sql_migrations ORDER BY migration_id
   `;
@@ -625,7 +664,36 @@ export const checkMigrations = Effect.fn("checkMigrations")(function* (throughId
       "Database migration history diverges from this build; recorded migration ids are skipped, not reconciled by name.",
     ).pipe(Effect.annotateLogs({ divergent }));
   }
-  return { latest: result.latest, preview: result.preview };
+  return { latest: result.latest, preview: result.preview, journal: result.journal };
+});
+
+const reconcileNotificationJournal = Effect.fn("reconcileNotificationJournal")(function* (
+  throughId?: number,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  return yield* sql.withTransaction(
+    Effect.gen(function* () {
+      const recorded = yield* sql<MigrationRow>`
+        SELECT migration_id AS id, name FROM effect_sql_migrations ORDER BY migration_id
+      `;
+      const journal = publishedJournal(recorded);
+      if (!journal || reconciledPluginMigrationHistory(recorded, throughId) === recorded) return [];
+      const replacement = migrationEntries.find(([id]) => id === journal.id);
+      if (!replacement) return [];
+      // A published journal occupied this id; apply the displaced upstream migration before relabeling.
+      yield* Effect.mapError(
+        Effect.flatMap(Effect.promise(replacement[2]), (migration) => migration.default),
+        (cause) =>
+          new Migrator.MigrationError({
+            kind: "Failed",
+            message: `Migration "${replacement[0]}_${replacement[1]}" failed`,
+            cause,
+          }),
+      );
+      yield* sql`UPDATE effect_sql_migrations SET name = ${replacement[1]} WHERE migration_id = ${journal.id}`;
+      return [[journal.id, replacement[1]] as const];
+    }),
+  );
 });
 
 export const isDatabaseBusy = (cause: unknown) =>
@@ -661,19 +729,29 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   toMigrationInclusive,
 }: RunMigrationsOptions = {}) {
   const progress = yield* Effect.serviceOption(DatabaseMigrationProgress.DatabaseMigrationProgress);
-  const { latest: latestRecordedId, preview } = yield* checkMigrations(toMigrationInclusive);
+  const {
+    latest: latestRecordedId,
+    preview,
+    journal,
+  } = yield* checkMigrations(toMigrationInclusive);
   // The desktop waits past its readiness budget until the finished line follows this one.
-  if (preview || latestRecordedId < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)) {
+  if (preview || journal || latestRecordedId < (toMigrationInclusive ?? BUILD_MIGRATION_HEAD)) {
     yield* Effect.log(DATABASE_MIGRATIONS_STARTED_MESSAGE);
   }
   const previewMigrations = preview ? yield* reconcileV2PreviewMigration() : [];
+  const journalMigrations = journal
+    ? yield* reconcileNotificationJournal(toMigrationInclusive)
+    : [];
   const pending = migrationEntries.filter(
     ([id]) =>
       id > latestRecordedId && (toMigrationInclusive === undefined || id <= toMigrationInclusive),
   );
   // One transaction per migration: an index build on a large database can take minutes, and a
   // restart then resumes after the last finished migration instead of rolling all of them back.
-  const executedMigrations: Array<readonly [id: number, name: string]> = [...previewMigrations];
+  const executedMigrations: Array<readonly [id: number, name: string]> = [
+    ...previewMigrations,
+    ...journalMigrations,
+  ];
   yield* Effect.gen(function* () {
     const prefetch =
       latestRecordedId > 0 && pending.some(([id]) => id === 139 || id === 149 || id === 153)

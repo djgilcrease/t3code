@@ -1,3 +1,5 @@
+import * as PluginRpc from "./plugins/rpc.ts";
+import * as WorktreeRemovalService from "./workspace/WorktreeRemovalService.ts";
 import {
   AgentToolsListError,
   GitCommandError,
@@ -144,6 +146,7 @@ import {
   type PullRequestRef,
   WS_METHODS,
   WsRpcGroup,
+  BuiltinWsRpcGroup,
 } from "@t3tools/contracts";
 import {
   HttpRouter,
@@ -1213,9 +1216,10 @@ const PROVIDER_STATUS_DEBOUNCE_MS = 200;
 
 // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
 const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);
+const BuiltinServerWsRpcGroup = BuiltinWsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);
 
-type ServerWsRpc = RpcGroup.Rpcs<typeof ServerWsRpcGroup>;
-const serverWsRpcs = Array.from(ServerWsRpcGroup.requests.values());
+type ServerWsRpc = RpcGroup.Rpcs<typeof BuiltinServerWsRpcGroup>;
+const serverWsRpcs = Array.from(BuiltinServerWsRpcGroup.requests.values());
 
 const pickServerWsRpcGroup = <const Tags extends ReadonlyArray<ServerWsRpc["_tag"]>>(
   tags: Tags,
@@ -3337,6 +3341,7 @@ const layerWsRpc = (
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
 ) =>
   Layer.mergeAll(
+    PluginRpc.layer(currentSession.scopes),
     layerServerConfigWsRpc({
       currentSession,
       settingsClient,
@@ -3424,6 +3429,7 @@ const layerWsRpc = (
         const nativeChildWork = yield* NativeChildWorkQuery.NativeChildWorkQuery;
         const externalLauncher = yield* ExternalLauncher.ExternalLauncher;
         const gitWorkflow = yield* GitWorkflowService.GitWorkflowService;
+        const worktreeRemoval = yield* WorktreeRemovalService.WorktreeRemovalService;
         const review = yield* ReviewService.ReviewService;
         const vcsProvisioning = yield* VcsProvisioningService.VcsProvisioningService;
         const vcsStatusBroadcaster = yield* VcsStatusBroadcaster.VcsStatusBroadcaster;
@@ -4931,6 +4937,9 @@ const layerWsRpc = (
                         detail: cause.detail,
                       })
                     : cause,
+                ),
+                Effect.tapError((error) =>
+                  worktreeRemoval.reportFailure({ ...input, message: error.detail }),
                 ),
                 // No project-root refresh here: the client awaits vcs.refreshStatus right after, and a
                 // second refresh would queue behind this one and reread an unchanged repository.

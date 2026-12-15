@@ -1689,6 +1689,20 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "plugins-list": {
+      label = done ? resolve(msg("Listed plugins")) : resolve(msg("Tried to list plugins"));
+      break;
+    }
+    case "plugin-read": {
+      label = done ? resolve(msg("Read plugin data")) : resolve(msg("Tried to read plugin data"));
+      break;
+    }
+    case "plugin-run": {
+      label = done
+        ? resolve(msg("Ran plugin commands"))
+        : resolve(msg("Tried to run plugin commands"));
+      break;
+    }
     case "mcp-server-list": {
       const count = selected.length;
       label = done

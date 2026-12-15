@@ -1928,7 +1928,6 @@ export const layer: Layer.Layer<
           .pipe(Effect.mapError((cause) => new ProviderTurnStartError({ runId: run.id, cause })));
         if (reference)
           userText = `${userText}\n\n<plugin-reference-material>\n${reference}\n</plugin-reference-material>`;
-
       }
       // The provider turn marks cancellation work delivered; restart continuations use their own text or resume natively.
       const noteContinuation = isRestartNoteContinuation(

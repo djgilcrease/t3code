@@ -3173,7 +3173,7 @@ it.effect.each([false, true])(
       const additions: Array<unknown> = [];
       const nativeEvents = asyncEventStream();
       yield* Effect.addFinalizer(() => Effect.sync(() => nativeEvents.close()));
-      const adapter = yield* makeOpenCodeAdapterV2({
+      const adapter = yield* makeOpenCodeAdapter({
         instanceId,
         settings: TEST_SETTINGS,
         environment: {},

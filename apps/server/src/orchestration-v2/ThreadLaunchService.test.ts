@@ -1,3 +1,4 @@
+import { type PluginLifecycleEvent, GitCommandError } from "@t3tools/contracts";
 import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import {
@@ -59,6 +60,9 @@ const codexAdapter: ProviderAdapter.ProviderAdapter["Service"] = {
 
 interface LaunchFixtureOptions {
   readonly workspaceRoot: string;
+  readonly worktreeLifecycle?: (
+    event: PluginLifecycleEvent,
+  ) => Effect.Effect<void, GitCommandError>;
   readonly runSetup?: ProjectSetupScriptRunner.ProjectSetupScriptRunner["Service"]["runForThread"];
   readonly taskFolders?: Layer.Layer<TaskFolders.TaskFolders>;
   readonly generateBranchName?: TextGeneration.TextGeneration["Service"]["generateBranchName"];
@@ -88,6 +92,9 @@ const makeLaunchFixture = (options: LaunchFixtureOptions) => {
     prefix: "t3-launch-test-",
     name: "thread-launch",
     baseDir: options.workspaceRoot,
+    ...(options.worktreeLifecycle === undefined
+      ? {}
+      : { worktreeLifecycle: options.worktreeLifecycle }),
     adapterRegistry: ProviderAdapterRegistry.layerFromAdapters([codexAdapter]),
     ...(options.serverSettings === undefined ? {} : { settings: options.serverSettings }),
   });
@@ -632,14 +639,25 @@ it.live("a plain worktree checkout skips project setup scripts for links below f
   }),
 );
 
-it.live(
-  "cancels tracked worktree setup before provider work is released and cleans up the worktree",
-  () =>
+it.live.each([false, true])(
+  "cancels tracked setup and preserves a worktree blocked by its plugin (%s)",
+  (blocked) =>
     withGitRepo("launch-cancel-setup-", ({ repo, git }) =>
       Effect.gen(function* () {
         const setupEntered = yield* Deferred.make<void>();
         const fixture = makeLaunchFixture({
           workspaceRoot: repo,
+          worktreeLifecycle: (event) =>
+            blocked && event.type === "worktree.removing"
+              ? Effect.fail(
+                  new GitCommandError({
+                    operation: event.type,
+                    command: "plugin-lifecycle",
+                    cwd: repo,
+                    detail: "Stop resources: exit 7.",
+                  }),
+                )
+              : Effect.void,
           runSetup: () =>
             Deferred.succeed(setupEntered, undefined).pipe(Effect.andThen(Effect.never)),
         });
@@ -661,11 +679,28 @@ it.live(
           assert.equal((yield* tracker.get(launched.threadId))?.phase, "cancelled");
           const projection = yield* threads.getThreadProjection(launched.threadId);
           assert.equal(projection.runs[0]?.status, "failed");
-          assert.isNull(projection.thread.worktreePath);
+          if (blocked) {
+            assert.isNotNull(projection.thread.worktreePath);
+            assert.isTrue(
+              yield* (yield* FileSystem.FileSystem).exists(projection.thread.worktreePath!),
+            );
+            assert.equal(projection.thread.settledOverride, "active");
+            assert.ok(
+              projection.turnItems.some(
+                (item) =>
+                  item.type === "notification" &&
+                  item.outcome === "failed" &&
+                  item.detail?.includes("Worktree removal failed"),
+              ),
+            );
+            assert.include(yield* git.listWorktreePaths(repo), projection.thread.worktreePath!);
+          } else {
+            assert.isNull(projection.thread.worktreePath);
+            assert.notInclude(yield* git.listLocalBranchNames(repo), "generated-branch");
+          }
           assert.isEmpty(
             yield* outbox.listByCommandId(CommandId.make(`${input.commandId}:release`)),
           );
-          assert.notInclude(yield* git.listLocalBranchNames(repo), "generated-branch");
         }).pipe(Effect.provide(fixture.layer));
       }),
     ),

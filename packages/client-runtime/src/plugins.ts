@@ -1,4 +1,4 @@
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 import type {
   PluginBlock,
@@ -185,7 +185,7 @@ export async function runPluginAction(options: {
   for (let count = 0; count < MAX_PLUGIN_RELAY_STEPS; count++) {
     if (options.signal?.aborted) return null;
     const reply = await options.execute(step);
-    if (!reply.ok) return failed(reply.message, options.resolve ?? mFallback);
+    if (!reply.ok) return failed(reply.message, options.resolve ?? mSource);
     const relay = Option.getOrNull(decodeRelayResult(reply.value));
     if (relay === null) return Option.getOrNull(decodeNoticeResult(reply.value));
     if (relay.status !== undefined) options.onStatus?.(relay.status);
@@ -196,8 +196,8 @@ export async function runPluginAction(options: {
     };
   }
   return failed(
-    (options.resolve ?? mFallback)(msg("The plugin did not finish. Try again.")),
-    options.resolve ?? mFallback,
+    (options.resolve ?? mSource)(msg("The plugin did not finish. Try again.")),
+    options.resolve ?? mSource,
   );
 }
 

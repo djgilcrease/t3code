@@ -10,7 +10,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as PortScanner from "../../preview/PortScanner.ts";
-import * as CodexAdapterV2 from "./CodexAdapterV2.ts";
+import * as CodexAdapter from "./CodexAdapter.ts";
 const DEFAULT_CODEX_SETTINGS = Schema.decodeSync(CodexSettings)({});
 describe("Codex plugin launch integration", () => {
   it.effect(
@@ -30,9 +30,9 @@ describe("Codex plugin launch integration", () => {
           );
         });
         let routingAvailable = true;
-        const factory = yield* CodexAdapterV2.CodexAppServerClientFactory.pipe(
+        const factory = yield* CodexAdapter.CodexAppServerClientFactory.pipe(
           Effect.provide(
-            CodexAdapterV2.layerAppServerClientFactory.pipe(Layer.provide(PortScanner.layerTest)),
+            CodexAdapter.layerAppServerClientFactory.pipe(Layer.provide(PortScanner.layerTest)),
           ),
           Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
           Effect.provideService(
@@ -72,10 +72,10 @@ describe("Codex plugin launch integration", () => {
         );
         const open = factory
           .open({
-            instanceId: CodexAdapterV2.CODEX_DEFAULT_INSTANCE_ID,
+            instanceId: CodexAdapter.CODEX_DEFAULT_INSTANCE_ID,
             threadId: ThreadId.make("thread-plugin-routing"),
             providerSessionId: ProviderSessionId.make("session-plugin-routing"),
-            runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+            runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy.make({
               runtimeMode: "full-access",
               interactionMode: "default",
               cwd: "/workspace",
