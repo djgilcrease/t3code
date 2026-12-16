@@ -8,6 +8,7 @@ import { codexMcpServers } from "@t3tools/provider-core/server/mcpServers";
 import { pipe } from "effect/Function";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import { brokenRuntimeError } from "../../provider/providerCompatibility.ts";
+import type * as PluginRegistry from "../../plugins/PluginRegistry.ts";
 import {
   revertCodexThread,
   revertCodexThreadAfterTurn,
@@ -2430,6 +2431,7 @@ const watchCodexProgram = Effect.fn("CodexAdapter.watchCodexProgram")(function* 
 
 export const openCodexAppServerClient: (
   input: CodexAppServerClientOpenInput,
+  preparePluginLaunch: PluginRegistry.PluginRegistry["Service"]["prepareLaunch"],
 ) => Effect.Effect<
   Effect.Success<ReturnType<CodexAppServerClientFactoryShape["open"]>>,
   ProviderAdapter.ProviderAdapterOpenSessionError,
@@ -2438,7 +2440,10 @@ export const openCodexAppServerClient: (
   | FileSystem.FileSystem
   | PortScanner.PortDiscovery
   | ProviderEventLoggers.ProviderEventLoggers
-> = Effect.fn("CodexAdapter.open")(function* (input: CodexAppServerClientOpenInput) {
+> = Effect.fn("CodexAdapter.open")(function* (
+  input: CodexAppServerClientOpenInput,
+  preparePluginLaunch: PluginRegistry.PluginRegistry["Service"]["prepareLaunch"],
+) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const fileSystem = yield* FileSystem.FileSystem;
   const { native: nativeEventLogger } = yield* ProviderEventLoggers.ProviderEventLoggers;
@@ -2456,10 +2461,26 @@ export const openCodexAppServerClient: (
     cwd: yield* HostProcess.WorkingDirectory,
     environment,
   }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
+  const launch = yield* preparePluginLaunch({
+    provider: "codex",
+    purpose: "agent",
+    args,
+    environment,
+    ...(input.runtimePolicy.cwd === null ? {} : { cwd: input.runtimePolicy.cwd }),
+  }).pipe(
+    Effect.mapError(
+      (cause) =>
+        new ProviderAdapter.ProviderAdapterOpenSessionError({
+          driver: CODEX_PROVIDER,
+          providerSessionId: input.providerSessionId,
+          cause,
+        }),
+    ),
+  );
   const { command, unit } = yield* makeCodexAppServerSpawnCommand({
     command: binaryPath,
-    args,
-    env: environment,
+    args: launch.args,
+    env: launch.environment,
     threadId: input.threadId,
   }).pipe(Effect.provideService(AgentScope, agentScope));
   // Finalizers run in reverse order: reap detached work after terminating the app-server.
