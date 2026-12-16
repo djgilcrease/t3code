@@ -1,6 +1,7 @@
 import {
   AuthAccessReadScope,
   AuthAccessWriteScope,
+  AuthDiagnosticsReadScope,
   AuthEnvironmentMaintainScope,
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
@@ -120,6 +121,24 @@ describe("Spec: Command Permissions and Scope Enforcement", () => {
 
       return Story.make({ name: "permissions-dynamic-and-legacy-grants", hosts: [target] })(
         Commands.connect(target),
+        Commands.grant(target, [AuthOrchestrationReadScope, AuthDiagnosticsReadScope]),
+        Commands.expectDenied(target, WS_METHODS.pluginsExecute, {
+          input: {
+            pluginId: "model-routing",
+            commandId: "configure",
+            permission: AuthProvidersManageScope,
+            input: {},
+          },
+          requiredPermission: AuthProvidersManageScope,
+        }),
+        Commands.expectAllowed(target, WS_METHODS.pluginsExecute, {
+          input: {
+            pluginId: "model-routing",
+            commandId: "status",
+            permission: AuthDiagnosticsReadScope,
+            input: {},
+          },
+        }),
 
         Commands.grant(target, [AuthOrchestrationOperateScope]),
         Commands.expectDenied(target, WS_METHODS.vcsInit, {

@@ -1,5 +1,12 @@
 import { ORCHESTRATION_PROTOCOL_VERSION } from "@t3tools/contracts";
-import { describe, it } from "@effect/vitest";
+import { describe, expect, it } from "@effect/vitest";
+import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
+import * as SubscriptionRef from "effect/SubscriptionRef";
+import {
+  BearerConnectionRegistration,
+  BearerConnectionProfile,
+} from "../src/connection/catalog.ts";
 
 import * as Story from "../testkit/story/Story.ts";
 
@@ -25,7 +32,15 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
         },
       });
 
-      return Story.make({ name: "pairing-dpop-multiroute-and-url-update", hosts: [hostA] })(
+      const managedHost = Story.Host.define("env-plugin-managed", {
+        label: "Plugin machine",
+        httpBaseUrl: "https://plugin.example.test",
+      });
+      const owner = { environmentId: hostA.environmentId, pluginId: "sandboxes" };
+      return Story.make({
+        name: "pairing-dpop-multiroute-and-url-update",
+        hosts: [hostA, managedHost],
+      })(
         Story.Client.pair(hostA, { pairingCode: "read-only-code" }),
         Story.Client.awaitConnected(hostA, { minGeneration: 1 }),
         Onboarding.expectTokenExchangeRequest(hostA, {
@@ -51,6 +66,76 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
           expectedHttpBaseUrl: "https://moved.example.test/",
           expectedWsBaseUrl: "wss://moved.example.test/",
         }),
+        Story.do("plugin pairing preserves ownership and the user's disabled switch", (state) =>
+          Effect.gen(function* () {
+            const registry = state.registry();
+            const pairing = {
+              host: managedHost.options.httpBaseUrl,
+              pairingCode: "plugin-pair",
+              expectedEnvironmentId: managedHost.environmentId,
+              managedBy: owner,
+            };
+            yield* state.onboarding().registerPairing(pairing);
+            const entries = yield* SubscriptionRef.get(registry.entries);
+            const entry = entries.get(managedHost.environmentId)!;
+            const profile = Option.getOrThrow(entry.profile);
+            expect(profile).toMatchObject({ managedBy: owner });
+            yield* registry.setEnabled(managedHost.environmentId, false);
+            yield* state.onboarding().registerPairing(pairing);
+            expect(
+              (yield* SubscriptionRef.get(registry.entries)).get(managedHost.environmentId)
+                ?.enabled,
+            ).toBe(false);
+            if (
+              entry.target._tag !== "BearerConnectionTarget" ||
+              profile._tag !== "BearerConnectionProfile"
+            )
+              throw new Error("Expected a paired bearer connection");
+            const managed = new BearerConnectionRegistration({
+              target: entry.target,
+              profile,
+              credential: state.storage.credentials.get(profile.connectionId)!,
+            });
+            expect(yield* registry.register(managed)).toBe(true);
+            const other = { ...owner, pluginId: "other" };
+            expect(
+              yield* registry.register(
+                new BearerConnectionRegistration({
+                  ...managed,
+                  profile: new BearerConnectionProfile({ ...profile, managedBy: other }),
+                }),
+              ),
+            ).toBe(false);
+            yield* registry.remove(managedHost.environmentId, other);
+            expect(
+              (yield* SubscriptionRef.get(registry.entries)).has(managedHost.environmentId),
+            ).toBe(true);
+            yield* registry.remove(managedHost.environmentId, owner);
+            expect(
+              (yield* SubscriptionRef.get(registry.entries)).has(managedHost.environmentId),
+            ).toBe(false);
+            const manual = entries.get(hostA.environmentId)!;
+            const manualProfile = Option.getOrThrow(manual.profile);
+            if (
+              manual.target._tag !== "BearerConnectionTarget" ||
+              manualProfile._tag !== "BearerConnectionProfile"
+            )
+              throw new Error("Expected a manual bearer connection");
+            expect(
+              yield* registry.register(
+                new BearerConnectionRegistration({
+                  target: manual.target,
+                  profile: new BearerConnectionProfile({ ...manualProfile, managedBy: owner }),
+                  credential: state.storage.credentials.get(manualProfile.connectionId)!,
+                }),
+              ),
+            ).toBe(false);
+            yield* registry.remove(hostA.environmentId, owner);
+            expect((yield* SubscriptionRef.get(registry.entries)).has(hostA.environmentId)).toBe(
+              true,
+            );
+          }),
+        ),
       );
     },
   );

@@ -10,7 +10,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as PortScanner from "../../preview/PortScanner.ts";
-import * as CodexAdapter from "./CodexAdapter.ts";
+import * as CodexAdapter from "./CodexAdapterSupport.ts";
 const DEFAULT_CODEX_SETTINGS = Schema.decodeSync(CodexSettings)({});
 describe("Codex plugin launch integration", () => {
   it.effect(
