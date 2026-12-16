@@ -3181,15 +3181,16 @@ it.effect.each([false, true])(
         Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, {
           connectToOpenCodeServer: () =>
             Effect.succeed({ url: "http://test.invalid", external, exitCode: null }),
-          createOpenCodeSdkClient: () => ({
-            mcp: {
-              add: async (input: unknown) => {
-                additions.push(input);
-                return { data: true };
+          createOpenCodeSdkClient: () =>
+            Effect.succeed({
+              mcp: {
+                add: async (input: unknown) => {
+                  additions.push(input);
+                  return { data: true };
+                },
               },
-            },
-            event: { subscribe: async () => ({ stream: nativeEvents.stream }) },
-          }),
+              event: { subscribe: async () => ({ stream: nativeEvents.stream }) },
+            }),
         } as unknown as OpenCodeRuntime.OpenCodeRuntime["Service"]),
       );
       const opened = yield* adapter
