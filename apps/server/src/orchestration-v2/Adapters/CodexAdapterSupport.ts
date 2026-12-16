@@ -27,6 +27,7 @@ import type * as Scope from "effect/Scope";
 import type * as ServerSettings from "../../serverSettings.ts";
 import type { ServerConfig } from "../../config.ts";
 import * as PortScanner from "../../preview/PortScanner.ts";
+import * as PluginRegistry from "../../plugins/PluginRegistry.ts";
 
 export const CODEX_DRIVER_KIND = ProviderDriverKind.make("codex");
 export const CODEX_DEFAULT_INSTANCE_ID = defaultInstanceIdForDriver(CODEX_DRIVER_KIND);
@@ -185,6 +186,7 @@ export const layerAppServerClientFactory: Layer.Layer<
     const eventLoggers = yield* ProviderEventLoggers.ProviderEventLoggers;
     const agentScope = yield* AgentScope;
     const portDiscovery = yield* PortScanner.PortDiscovery;
+    const preparePluginLaunch = yield* PluginRegistry.launchPreparer;
 
     return CodexAppServerClientFactory.of({
       // `openCodexAppServerClient` owns the `CodexAdapter.open` span.
@@ -198,7 +200,7 @@ export const layerAppServerClientFactory: Layer.Layer<
               cause,
             }),
         });
-        return yield* openCodexAppServerClient(input).pipe(
+        return yield* openCodexAppServerClient(input, preparePluginLaunch).pipe(
           Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
           Effect.provideService(FileSystem.FileSystem, fileSystem),
           Effect.provideService(ProviderEventLoggers.ProviderEventLoggers, eventLoggers),

@@ -177,7 +177,9 @@ const make = Effect.gen(function* () {
     function* (threadId) {
       const { thread, project, directory, activeRun } = yield* load(threadId);
       const descriptor = yield* environment.getDescriptor;
-      const identity = yield* repositories.resolve(directory);
+      const identity = yield* repositories
+        .resolve(directory)
+        .pipe(failing("This thread's repository could not be identified."));
       const children = yield* threads
         .listAppOwnedChildThreadIds(thread.id)
         .pipe(failing("This thread's subagents could not be read."));
