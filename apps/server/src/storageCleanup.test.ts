@@ -4283,37 +4283,47 @@ describe("settled worktree rechecks", () => {
       ),
   );
 });
-it.live(
-  "keeps ignored files when a cleanup hook fails and reports the owning thread before deletion",
-  () =>
+it.live.each(["fails", "starts a turn"] as const)(
+  "keeps ignored files when a cleanup hook %s before deletion",
+  (mode) =>
     runCleanupTest(
       Effect.gen(function* () {
         const fixture = yield* cleanupFixture();
         fixture.setPolicy("tracked-changes");
         yield* fixture.fs.writeFileString(`${fixture.worktree}/.env`, "KEEP=cleanup-needs-this\n");
         fixture.setCleanupHook(
-          Effect.fail(
-            new GitCommandError({
-              operation: "worktree.removing",
-              command: "plugin-lifecycle",
-              cwd: fixture.repo,
-              detail: "Stop containers failed (exit 1).",
-            }),
-          ),
+          mode === "starts a turn"
+            ? Effect.sync(() =>
+                fixture.setThreads([shell({ worktreePath: fixture.worktree, status: "running" })]),
+              )
+            : Effect.fail(
+                new GitCommandError({
+                  operation: "worktree.removing",
+                  command: "plugin-lifecycle",
+                  cwd: fixture.repo,
+                  detail: "Stop containers failed (exit 1).",
+                }),
+              ),
         );
         const report = yield* fixture.service.runNow;
-        expect(report.entries.some((entry) => entry.outcome === "failed")).toBe(true);
+        expect(
+          report.entries.some((entry) => entry.outcome === (mode === "fails" ? "failed" : "kept")),
+        ).toBe(true);
         expect(yield* fixture.fs.readFileString(`${fixture.worktree}/.env`)).toBe(
           "KEEP=cleanup-needs-this\n",
         );
         expect(fixture.completedHooks()).toBe(0);
-        expect(fixture.failureReports).toEqual([
-          expect.objectContaining({
-            threadId: ThreadId.make("thread-1"),
-            path: fixture.worktree,
-            message: "plugin-lifecycle: Stop containers failed (exit 1).",
-          }),
-        ]);
+        expect(fixture.failureReports).toEqual(
+          mode === "fails"
+            ? [
+                expect.objectContaining({
+                  threadId: ThreadId.make("thread-1"),
+                  path: fixture.worktree,
+                  message: "plugin-lifecycle: Stop containers failed (exit 1).",
+                }),
+              ]
+            : [],
+        );
       }),
     ),
 );
