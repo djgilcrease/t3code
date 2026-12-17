@@ -67,7 +67,7 @@ describe("runMigrations", () => {
 
   it.effect.each([
     81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
-    136, 137, 146,
+    136, 137, 146, 150,
   ])("upgrades the published notification journal at id %s without losing events", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -96,9 +96,15 @@ describe("runMigrations", () => {
         }>`SELECT sql FROM sqlite_master WHERE name = 'orchestration_v2_effect_outbox_claim_idx'`;
         assert.include(indexes[0]?.sql, "lease_expires_at");
       }
-      if (id === 146) {
+      const displacedIndex =
+        id === 146
+          ? "orchestration_v2_effect_outbox_prune_settled_idx"
+          : id === 150
+            ? "orchestration_v2_projection_threads_active_group_idx"
+            : null;
+      if (displacedIndex !== null) {
         assert.deepStrictEqual(
-          yield* sql`SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'orchestration_v2_effect_outbox_prune_settled_idx'`,
+          yield* sql`SELECT name FROM sqlite_master WHERE type = 'index' AND name = ${displacedIndex}`,
           [],
         );
       }
@@ -112,10 +118,10 @@ describe("runMigrations", () => {
         migrationManifest.filter(([migrationId]) => migrationId >= id),
       );
       assert.deepStrictEqual(yield* history, migrationManifest);
-      if (id === 146) {
+      if (displacedIndex !== null) {
         assert.deepStrictEqual(
-          yield* sql`SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'orchestration_v2_effect_outbox_prune_settled_idx'`,
-          [{ name: "orchestration_v2_effect_outbox_prune_settled_idx" }],
+          yield* sql`SELECT name FROM sqlite_master WHERE type = 'index' AND name = ${displacedIndex}`,
+          [{ name: displacedIndex }],
         );
       }
       if (id === 137) {

@@ -2445,7 +2445,7 @@ const make = Effect.gen(function* () {
             if (yield* settingsChangedSinceCheck) return keep("settings changed since check");
             removing = true;
             yield* removal.beforeRemove({ cwd: project.workspaceRoot, path: worktreePath });
-            const changedDuringCleanup = yield* blockedSinceCheck();
+            const changedDuringCleanup = yield* blockedSinceCheck(true);
             if (changedDuringCleanup !== null) return keep(changedDuringCleanup);
             const submodules = yield* submoduleRemoval(worktreePath, settings, gitlinks);
             if (submodules.reason !== null) return keep(submodules.reason);

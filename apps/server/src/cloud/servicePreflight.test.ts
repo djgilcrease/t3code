@@ -94,7 +94,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
 
       for (const journalId of [
         81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134,
-        135, 136, 137, 146,
+        135, 136, 137, 146, 150,
       ]) {
         const journalPath = path.join(path.dirname(databasePath), `journal-${journalId}.sqlite`);
         const journalDb = new NodeSqlite.DatabaseSync(journalPath);
