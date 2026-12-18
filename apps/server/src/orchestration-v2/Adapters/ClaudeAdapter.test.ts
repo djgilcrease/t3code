@@ -53,6 +53,7 @@ import { ClaudeSettings } from "@t3tools/contracts/settings";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import * as Redacted from "effect/Redacted";
 import type * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
@@ -190,6 +191,7 @@ const wakeTurnInit = F.init();
 const wakeResult = F.result({ result: WAKE_ASSISTANT_TEXT, origin: { kind: "task-notification" } });
 
 interface ClaudeHarnessOptions {
+  readonly prepareLaunch?: ClaudeAdapter.ClaudeAdapterOptions["prepareLaunch"];
   readonly settings?: ClaudeSettings;
   readonly environment?: NodeJS.ProcessEnv;
   readonly modelCatalog?: Effect.Effect<ClaudeModelCatalog>;
@@ -268,6 +270,7 @@ const makeClaudeHarness = Effect.fn("ClaudeAdapter.test.makeHarness")(function* 
     random,
     idAllocator,
     queryRunner: fake.runner,
+    ...(options.prepareLaunch === undefined ? {} : { prepareLaunch: options.prepareLaunch }),
     resolveSettings: options.resolveSettings ?? NOOP_RESOLVE_SETTINGS,
     ...(options.modelCatalog === undefined ? {} : { modelCatalog: options.modelCatalog }),
     ...(options.routeModelCatalog === undefined
@@ -2330,13 +2333,16 @@ describe("ClaudeAdapter approvals, permissions, settings restrictions & plan mod
           readonly environment?: NodeJS.ProcessEnv;
           readonly launchArgs?: string;
           readonly browserAccess?: boolean;
+          readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
+          readonly prepareLaunch?: ClaudeAdapter.ClaudeAdapterOptions["prepareLaunch"];
         }) =>
           Effect.scoped(
             Effect.gen(function* () {
               const h = yield* makeClaudeHarness({
                 environment: opts?.environment ?? sharedEnv,
                 settings: { ...DEFAULT_CLAUDE_SETTINGS, launchArgs: opts?.launchArgs ?? "" },
-                runtimePolicy: { cwd },
+                runtimePolicy: { cwd, ...opts?.runtimePolicy },
+                ...(opts?.prepareLaunch === undefined ? {} : { prepareLaunch: opts.prepareLaunch }),
               }).pipe(
                 Effect.provideService(HostProcess.HomeDirectory, home),
                 Effect.provideService(HostProcess.Platform, "linux"),
@@ -2394,6 +2400,22 @@ describe("ClaudeAdapter approvals, permissions, settings restrictions & plan mod
         );
         assert.isUndefined(fallback.env?.CLAUDE_CODE_ENABLE_CFC);
 
+        const prepared = yield* opened({
+          runtimePolicy: {
+            environment: { WORKSPACE_VALUE: Redacted.make("workspace-value") },
+          },
+          prepareLaunch: (launch) =>
+            Effect.succeed({
+              ...launch,
+              environment: {
+                ...launch.environment,
+                WORKSPACE_VALUE: `${launch.environment.WORKSPACE_VALUE}:plugin-value`,
+              },
+            }),
+        });
+        assert.equal(prepared.env?.WORKSPACE_VALUE, "workspace-value:plugin-value");
+        assert.equal(prepared.env?.PATH, "/usr/bin");
+        assert.equal(prepared.env?.CLAUDE_CODE_ENABLE_CFC, "1");
         assert.isUndefined((yield* opened({ browserAccess: false })).env?.CLAUDE_CODE_ENABLE_CFC);
         const optedOut = yield* opened({ launchArgs: "--no-chrome" });
         assert.isUndefined(optedOut.env?.CLAUDE_CODE_ENABLE_CFC);
