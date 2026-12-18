@@ -47,7 +47,7 @@ describe("runMigrations", () => {
   it.effect("adds explicit grouping after upstream migrations", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 160 });
+      yield* runMigrations({ toMigrationInclusive: 161 });
       const before = yield* history;
       yield* sql`
         INSERT INTO projection_projects
@@ -55,8 +55,8 @@ describe("runMigrations", () => {
         VALUES ('sdk-project', 'SDK', 1, '/work/sdk', '[]', '2026-10-27', '2026-10-28', '2026-10-27', '2026-10-28')
       `;
 
-      assert.deepStrictEqual(yield* runMigrations(), [[161, "ProjectGroupingIdentity"]]);
-      assert.deepStrictEqual(yield* history, [...before, [161, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* runMigrations(), [[162, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* history, [...before, [162, "ProjectGroupingIdentity"]]);
       assert.deepStrictEqual(
         yield* sql`SELECT project_id, title, has_custom_title, workspace_root, pinned_at, archived_at, grouping_identity FROM projection_projects`,
         [
@@ -88,7 +88,7 @@ describe("runMigrations", () => {
     Effect.forEach(
       [
         81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123, 126, 127, 129, 134, 135, 136,
-        137, 146, 150,
+        137, 146, 150, 161,
       ],
       (groupingId) =>
         Effect.gen(function* () {
