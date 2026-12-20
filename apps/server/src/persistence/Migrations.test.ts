@@ -24,7 +24,7 @@ import {
   runMigrations,
 } from "./Migrations.ts";
 
-import notificationJournal from "./Migrations/169_NotificationJournal.ts";
+import notificationJournal from "./Migrations/173_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = BUILD_MIGRATION_HEAD + 1;
@@ -67,7 +67,7 @@ describe("runMigrations", () => {
 
   it.effect.each([
     81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
-    136, 137, 146, 150, 161, 162,
+    136, 137, 146, 150, 161, 162, 169,
   ])("upgrades the published notification journal at id %s without losing events", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -105,7 +105,9 @@ describe("runMigrations", () => {
               ? "orchestration_v2_projection_run_attempts_root_latest_idx"
               : id === 162
                 ? "orchestration_command_receipts_legacy_thread_idx"
-                : null;
+                : id === 169
+                  ? "orchestration_v2_projection_run_attempts_live_idx"
+                  : null;
       if (displacedIndex !== null) {
         assert.deepStrictEqual(
           yield* sql`SELECT name FROM sqlite_master WHERE type = 'index' AND name = ${displacedIndex}`,
