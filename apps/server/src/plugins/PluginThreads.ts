@@ -1,24 +1,30 @@
 import {
   CheckpointRef,
   CommandId,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   EventId,
   MessageId,
-  ModelSelection,
   ProjectId,
-  ProviderInteractionMode,
-  RuntimeMode,
   ThreadId,
   TurnItemId,
+} from "@t3tools/contracts/baseSchemas";
+import {
+  DEFAULT_PROVIDER_INTERACTION_MODE,
+  ProviderInteractionMode,
+  RuntimeMode,
   isRuntimeModeAbove,
+} from "@t3tools/contracts/providerPolicy";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
-  type Project,
+} from "@t3tools/contracts/orchestrationV2";
+import { type Project } from "@t3tools/contracts/project";
+import {
   type PluginThreadExport,
   type PluginThreadImport,
   type PluginThreadProject,
   type PluginThreadSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

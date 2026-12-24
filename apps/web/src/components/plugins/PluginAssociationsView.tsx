@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react";
-import type { PluginAction, PluginAssociations } from "@t3tools/contracts";
+import { type PluginAction, type PluginAssociations } from "@t3tools/contracts/plugins";
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";

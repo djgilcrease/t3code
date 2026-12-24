@@ -1,7 +1,7 @@
 import { T, Var, useGT } from "gt-react-native";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { pluginDestinationLabel } from "@t3tools/client-runtime/plugins";
 import { usePluginInstallation } from "@t3tools/client-runtime/plugin-installation";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";

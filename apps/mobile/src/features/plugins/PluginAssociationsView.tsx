@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react-native";
-import type { PluginAction, PluginAssociations } from "@t3tools/contracts";
+import { type PluginAction, type PluginAssociations } from "@t3tools/contracts/plugins";
 import { useState } from "react";
 import { View, TextInput } from "react-native";
 import { AppText as Text } from "../../components/ui/AppText";

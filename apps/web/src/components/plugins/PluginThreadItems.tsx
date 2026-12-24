@@ -7,15 +7,11 @@ import {
   pluginThreadPanels,
   type PluginStatus,
 } from "@t3tools/client-runtime/plugins";
-import {
-  EnvironmentId,
-  ThreadId,
-  type PluginCatalog,
-  type PluginStatusAction,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type PluginCatalog, type PluginStatusAction } from "@t3tools/contracts/plugins";
 import { useNavigate } from "@tanstack/react-router";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useId, useState } from "react";
 
 import { cn } from "../../lib/utils";

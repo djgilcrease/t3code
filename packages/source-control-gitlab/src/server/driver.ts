@@ -1,4 +1,4 @@
-import { SourceControlProviderError } from "@t3tools/contracts";
+import { SourceControlProviderError } from "@t3tools/contracts/sourceControl";
 import {
   defineSourceControlDriver,
   withOwnServices,

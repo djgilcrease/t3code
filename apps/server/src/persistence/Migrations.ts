@@ -615,7 +615,7 @@ type MigrationRow = { readonly id: number; readonly name: string };
 
 const publishedJournalIds = new Set([
   81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
-  136, 137, 146, 150, 161, 162, 169,
+  136, 137, 146, 150, 161, 162, 169, 173,
 ]);
 
 const publishedJournal = (recorded: ReadonlyArray<MigrationRow>) => {

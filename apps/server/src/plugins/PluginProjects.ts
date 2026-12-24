@@ -1,4 +1,5 @@
-import { PluginError, ProjectId, type PluginProjects } from "@t3tools/contracts";
+import { PluginError, type PluginProjects } from "@t3tools/contracts/plugins";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

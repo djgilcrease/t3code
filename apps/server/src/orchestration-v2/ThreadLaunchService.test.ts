@@ -1,4 +1,5 @@
-import { type PluginLifecycleEvent, GitCommandError } from "@t3tools/contracts";
+import { type PluginLifecycleEvent } from "@t3tools/contracts/plugins";
+import { GitCommandError } from "@t3tools/contracts/git";
 import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";

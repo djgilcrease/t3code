@@ -1,13 +1,15 @@
 import {
   PluginOperationError,
   PluginRequestError,
+  type PluginCatalog,
+  type PluginManageInput,
+} from "@t3tools/contracts/plugins";
+import {
   AuthEnvironmentMaintainScope,
   EnvironmentAuthorizationError,
   authScopeRequiredResponse,
-  type PluginCatalog,
-  type PluginManageInput,
   type AuthEnvironmentScope,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";

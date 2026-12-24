@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import type { PluginCatalog } from "@t3tools/contracts";
+import { type PluginCatalog } from "@t3tools/contracts/plugins";
 import {
   clientNotificationRevisionId,
   resolveClientNoticeRoute,

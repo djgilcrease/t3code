@@ -1,4 +1,4 @@
-import { PluginId, PluginSource, PluginRestartLimit } from "@t3tools/contracts";
+import { PluginId, PluginSource, PluginRestartLimit } from "@t3tools/contracts/plugins";
 import * as Schema from "effect/Schema";
 
 export const PluginConfigurationEntry = Schema.Struct({

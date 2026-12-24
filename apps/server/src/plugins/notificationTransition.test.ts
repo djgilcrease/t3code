@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
-import type { OrchestrationV2ThreadShell } from "@t3tools/contracts";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import { notificationTransition } from "./notificationTransition.ts";
 
 const thread = {

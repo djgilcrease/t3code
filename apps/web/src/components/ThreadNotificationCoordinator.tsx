@@ -265,15 +265,15 @@ export function startThreadNotifications(
         .has(threadKey({ environmentId, threadId: thread.id }))
     )
       return;
-    const { notificationMode, inAppNotificationsEnabled, notificationsOnlyWhenNeeded } =
-      getClientSettings();
-    // Only when needed quiets sounds and system notifications for finished turns; toasts are their own setting.
-    const nativeMode =
-      kind === "completion" &&
-      !resolveThreadAlertKinds(notificationsOnlyWhenNeeded).notifyOnCompletion
-        ? "off"
-        : notificationMode;
     const effectivePreferences = () => {
+      const { notificationMode, inAppNotificationsEnabled, notificationsOnlyWhenNeeded } =
+        getClientSettings();
+      // Only when needed quiets sounds and system notifications for finished turns; toasts are their own setting.
+      const nativeMode =
+        kind === "completion" &&
+        !resolveThreadAlertKinds(notificationsOnlyWhenNeeded).notifyOnCompletion
+          ? "off"
+          : notificationMode;
       const route = resolvePluginNotificationRoute(
         registry.get(pluginCatalogsAtom).find((entry) => entry.environmentId === environmentId)
           ?.catalog ?? null,
@@ -296,14 +296,13 @@ export function startThreadNotifications(
       );
       return route
         ? {
-            notificationMode:
-              route.mode === "inherit" ? nativeMode : route.mode,
+            notificationMode: route.mode === "inherit" ? nativeMode : route.mode,
             inAppNotificationsEnabled: route.inApp,
           }
         : { notificationMode: nativeMode, inAppNotificationsEnabled };
     };
-    const { notificationMode: mode, inAppNotificationsEnabled: effectiveInApp } = effectivePreferences();
-    const active = activeThread();
+    const { notificationMode: mode, inAppNotificationsEnabled: effectiveInApp } =
+      effectivePreferences();
     const title =
       kind === "completion"
         ? m(msg("Thread completed"))
@@ -330,7 +329,7 @@ export function startThreadNotifications(
         params: resolveThreadOpenRoute(threadRef, thread, false),
       });
     if (
-      inAppNotificationsEnabled &&
+      effectiveInApp &&
       document.visibilityState === "visible" &&
       document.hasFocus() &&
       // The main window has only a placeholder for a popped-out thread.

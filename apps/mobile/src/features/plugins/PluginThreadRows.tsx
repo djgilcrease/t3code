@@ -14,15 +14,14 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   type PluginCatalog,
   type PluginStatusAction,
   type PluginTone,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { Modal, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

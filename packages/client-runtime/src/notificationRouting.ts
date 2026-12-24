@@ -1,4 +1,4 @@
-import type { PluginCatalog, PluginNotificationKind } from "@t3tools/contracts";
+import { type PluginCatalog, type PluginNotificationKind } from "@t3tools/contracts/plugins";
 
 export function resolvePluginNotificationRoute(
   catalog: PluginCatalog | null,

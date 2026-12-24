@@ -1,8 +1,5 @@
-import {
-  AuthStandardClientScopes,
-  OrchestratorMcpFailure,
-  type AuthEnvironmentScope,
-} from "@t3tools/contracts";
+import { AuthStandardClientScopes, type AuthEnvironmentScope } from "@t3tools/contracts/auth";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 import * as PluginRegistry from "../../../plugins/PluginRegistry.ts";
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";

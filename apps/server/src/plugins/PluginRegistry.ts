@@ -21,10 +21,6 @@ import {
   PluginError,
   PluginOperationError,
   PluginRequestError,
-  EnvironmentAuthorizationError,
-  authScopeRequiredResponse,
-  AuthStandardClientScopes,
-  type AuthEnvironmentScope,
   type PluginCommandInput,
   type PluginViewInput,
   type PluginContributions,
@@ -34,7 +30,13 @@ import {
   type PluginLaunch,
   type PluginTaskContext,
   type T3Plugin,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
+import {
+  EnvironmentAuthorizationError,
+  authScopeRequiredResponse,
+  AuthStandardClientScopes,
+  type AuthEnvironmentScope,
+} from "@t3tools/contracts/auth";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as NotificationJournal from "./NotificationJournal.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";

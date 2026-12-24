@@ -21,7 +21,6 @@ import {
 import { ProviderUserInputAnswers } from "@t3tools/contracts/providerPolicy";
 import { ThreadTokenUsageSnapshot } from "@t3tools/contracts/providerRuntime";
 import { PluginNotification } from "@t3tools/contracts/plugins";
-import { turnItemUpdateCanEndBackgroundWork } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { turnItemCanChangeUserWait } from "@t3tools/shared/agentAwareness";
 import { shouldRefreshNotificationPresentation } from "./notificationEvents.ts";
 import { notificationTransition } from "../plugins/notificationTransition.ts";

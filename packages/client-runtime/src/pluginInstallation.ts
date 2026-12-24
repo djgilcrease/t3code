@@ -1,4 +1,5 @@
-import type { EnvironmentId, PluginCatalog } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PluginCatalog } from "@t3tools/contracts/plugins";
 
 export interface PluginInstallationResult {
   readonly environmentId: EnvironmentId;

@@ -1,6 +1,9 @@
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, type PluginCatalog, type PluginView } from "@t3tools/contracts";
-import { Atom, AsyncResult, AtomRegistry } from "effect/reactivity";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PluginCatalog, type PluginView } from "@t3tools/contracts/plugins";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { createPluginSummaryAtoms } from "./plugins.ts";
 
 it("routes controller status to a disconnected managed environment without tinting the controller", () => {

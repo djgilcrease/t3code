@@ -309,6 +309,7 @@
     "./plugin-installation": "./src/usePluginInstallation.ts"
   },
   "dependencies": {
+    "@effect/atom-react": "catalog:",
     "@pierre/diffs": "catalog:",
     "@t3tools/contracts": "workspace:*",
     "@t3tools/issue-tracker-linear": "workspace:*",
@@ -346,19 +347,18 @@
     "gt-i18n": "12.0.0",
     "jszip": "3.10.1",
     "lucide": "0.564.0",
+    "react": "catalog:",
     "three": "0.180.0",
-    "unbash": "^5.0.0",
-    "@effect/atom-react": "catalog:",
-    "react": "catalog:"
+    "unbash": "^5.0.0"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@types/mdast": "^4.0.4",
+    "@types/react": "catalog:",
     "@types/three": "0.180.0",
     "remark-gfm": "catalog:",
     "remark-parse": "catalog:",
     "unified": "catalog:",
-    "vite-plus": "catalog:",
-    "@types/react": "catalog:"
+    "vite-plus": "catalog:"
   }
 }

@@ -1,12 +1,16 @@
+import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem";
 import { pluginTestHost } from "../../plugins/pluginTestHost.ts";
 import { assert, describe, it } from "@effect/vitest";
-import { CodexSettings, ThreadId, ProviderSessionId, PluginError } from "@t3tools/contracts";
+import { CodexSettings } from "@t3tools/contracts/settings";
+import { ThreadId, ProviderSessionId } from "@t3tools/contracts/baseSchemas";
+import { PluginError } from "@t3tools/contracts/plugins";
 import { Platform as HostProcessPlatform } from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as PlatformError from "effect/PlatformError";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as PortScanner from "../../preview/PortScanner.ts";
@@ -96,6 +100,9 @@ describe("Codex plugin launch integration", () => {
         routingAvailable = false;
         yield* open;
         assert.lengthOf(spawned, 1);
-      }).pipe(Effect.provideService(HostProcessPlatform, "linux")),
+      }).pipe(
+        Effect.provideService(HostProcessPlatform, "linux"),
+        Effect.provide(NodeFileSystem.layer),
+      ),
   );
 });
