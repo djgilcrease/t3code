@@ -1,18 +1,18 @@
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
-import type {
-  PluginBlock,
-  PluginInput,
-  PluginCatalog,
-  PluginStatusAction,
-} from "@t3tools/contracts";
+import {
+  type PluginBlock,
+  type PluginInput,
+  type PluginCatalog,
+  type PluginStatusAction,
+} from "@t3tools/contracts/plugins";
 import {
   PluginEnvironmentLaunchResult,
   PluginNoticeResult,
   PluginRelayResult,
   PluginSecretResult,
   PluginViewResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Schema from "effect/Schema";
 import * as Option from "effect/Option";
 

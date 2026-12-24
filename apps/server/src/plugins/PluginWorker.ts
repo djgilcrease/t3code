@@ -1,5 +1,5 @@
-import { PluginProjectContext } from "@t3tools/contracts";
-import { PluginTaskContext } from "@t3tools/contracts";
+import { PluginProjectContext } from "@t3tools/contracts/plugins";
+import { PluginTaskContext } from "@t3tools/contracts/plugins";
 import * as NodeURL from "node:url";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -25,7 +25,7 @@ import {
   type PluginContributions,
   type T3Plugin,
   type PluginInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Schema from "effect/Schema";
 import {
   decodePluginMessage,

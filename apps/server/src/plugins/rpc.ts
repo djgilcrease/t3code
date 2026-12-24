@@ -1,4 +1,5 @@
-import { PluginsWsRpcGroup, WS_METHODS, type AuthEnvironmentScope } from "@t3tools/contracts";
+import { PluginsWsRpcGroup, WS_METHODS } from "@t3tools/contracts/rpc";
+import { type AuthEnvironmentScope } from "@t3tools/contracts/auth";
 import * as Effect from "effect/Effect";
 import { RpcInstrumentation } from "../observability/RpcInstrumentation.ts";
 import * as PluginManager from "./PluginManager.ts";

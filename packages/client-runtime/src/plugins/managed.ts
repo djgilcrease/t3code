@@ -1,8 +1,5 @@
-import {
-  EnvironmentId,
-  type PluginCommandInput,
-  type PluginManagedEnvironment,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PluginCommandInput, type PluginManagedEnvironment } from "@t3tools/contracts/plugins";
 import * as Option from "effect/Option";
 import { connectionRoutes } from "../connection/routes.ts";
 import type { ConnectionCatalogEntry, PluginConnectionOwner } from "../connection/catalog.ts";

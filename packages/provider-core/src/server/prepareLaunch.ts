@@ -1,4 +1,4 @@
-import type { PluginLaunch, PluginOperationError } from "@t3tools/contracts";
+import { type PluginLaunch, type PluginOperationError } from "@t3tools/contracts/plugins";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 

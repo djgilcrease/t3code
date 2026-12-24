@@ -1,3 +1,4 @@
+import { GitCommandError } from "@t3tools/contracts/git";
 import * as WorktreeRemovalService from "./workspace/WorktreeRemovalService.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { GitCommandError } from "@t3tools/contracts/git";
@@ -37,7 +38,6 @@ import type {
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   DEFAULT_SERVER_SETTINGS,
-  GitCommandError,
   type WorktreeKeepWhen,
   type StorageCleanupSettings,
 } from "@t3tools/contracts/settings";

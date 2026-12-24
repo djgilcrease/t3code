@@ -1,4 +1,5 @@
-import type { OrchestrationV2ThreadShell, PluginNotificationKind } from "@t3tools/contracts";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { type PluginNotificationKind } from "@t3tools/contracts/plugins";
 import {
   backgroundWorkHoldsCompletion,
   monitorHoldsWakeCompletion,

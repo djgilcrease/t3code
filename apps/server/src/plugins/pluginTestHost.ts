@@ -2,7 +2,7 @@ import * as PluginManager from "./PluginManager.ts";
 import * as PluginPackages from "./PluginPackages.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { T3Plugin } from "@t3tools/contracts";
+import { type T3Plugin } from "@t3tools/contracts/plugins";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

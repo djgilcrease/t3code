@@ -5,7 +5,6 @@ import {
   type CodexSteerUpdate,
 } from "./CodexSteerReceipts.ts";
 import { codexMcpServers } from "@t3tools/provider-core/server/mcpServers";
-import { pipe } from "effect/Function";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import { brokenRuntimeError } from "../../provider/providerCompatibility.ts";
 import type * as PluginRegistry from "../../plugins/PluginRegistry.ts";

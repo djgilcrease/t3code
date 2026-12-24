@@ -9,15 +9,15 @@ import { clientNoticeRoutingConflicted } from "@t3tools/client-runtime/notificat
 import { pluginCatalogsAtom } from "../../state/plugins";
 import { PluginManagement } from "./PluginManagement";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  PluginAction,
-  PluginCatalog,
-  PluginCommandDescriptor,
-  PluginCommandInput,
-  PluginInput,
-  PluginViewDescriptor,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import {
+  type PluginAction,
+  type PluginCatalog,
+  type PluginCommandDescriptor,
+  type PluginCommandInput,
+  type PluginInput,
+  type PluginViewDescriptor,
+} from "@t3tools/contracts/plugins";
 import {
   pluginFormDefaults,
   pluginFormInput,
@@ -28,7 +28,8 @@ import {
   pluginGraphLayout,
   type PluginForm,
 } from "@t3tools/client-runtime/plugins";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import * as Option from "effect/Option";
 import { useContext, useEffect, useRef, useState } from "react";
 import { serverEnvironment } from "../../state/server";
@@ -643,7 +644,7 @@ function PluginCollection({
   block,
   select,
 }: {
-  block: Extract<import("@t3tools/contracts").PluginBlock, { kind: "collection" }>;
+  block: Extract<import("@t3tools/contracts/plugins").PluginBlock, { kind: "collection" }>;
   select: (input: PluginInput) => void;
 }) {
   const gt = useGT();
@@ -684,7 +685,7 @@ function PluginGraph({
   block,
   ...props
 }: {
-  block: Extract<import("@t3tools/contracts").PluginBlock, { kind: "graph" }>;
+  block: Extract<import("@t3tools/contracts/plugins").PluginBlock, { kind: "graph" }>;
   environmentId: EnvironmentId;
   plugin: Entry;
   busy: boolean;
@@ -714,7 +715,10 @@ function PluginGraphRow({
   busy,
   run,
 }: {
-  node: Extract<import("@t3tools/contracts").PluginBlock, { kind: "graph" }>["nodes"][number];
+  node: Extract<
+    import("@t3tools/contracts/plugins").PluginBlock,
+    { kind: "graph" }
+  >["nodes"][number];
   row: ReturnType<typeof pluginGraphLayout>["rows"][number];
   width: number;
   environmentId: EnvironmentId;

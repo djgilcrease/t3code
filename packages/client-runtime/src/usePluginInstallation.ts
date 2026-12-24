@@ -1,8 +1,11 @@
 import { useContext, useRef, useState } from "react";
 import { RegistryContext } from "@effect/atom-react";
-import type { EnvironmentId, PluginCatalog } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PluginCatalog } from "@t3tools/contracts/plugins";
 import * as Effect from "effect/Effect";
-import { AtomRegistry, type Atom, type AsyncResult } from "effect/reactivity";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import type * as Atom from "effect/reactivity/Atom";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { createServerEnvironmentAtoms } from "./state/server.ts";
 import { runAtomCommand } from "./state/runtime.ts";
 import { installPluginOnMachines, type PluginInstallationResult } from "./pluginInstallation.ts";

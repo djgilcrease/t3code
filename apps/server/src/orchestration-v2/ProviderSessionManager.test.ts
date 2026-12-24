@@ -1,3 +1,4 @@
+import { PluginError } from "@t3tools/contracts/plugins";
 import { pluginTestHost } from "../plugins/pluginTestHost.ts";
 import * as PluginRegistry from "../plugins/PluginRegistry.ts";
 import * as NetAddress from "effect/net/NetAddress";
@@ -7,7 +8,6 @@ import { assert, it } from "@effect/vitest";
 import type { ThreadToolOverrides, McpServerProjectOverrides } from "@t3tools/contracts/agentTools";
 import {
   EnvironmentId,
-  PluginError,
   EventId,
   NodeId,
   ProjectId,
@@ -4679,7 +4679,7 @@ it.effect(
 it.effect("resolves plugin MCP policies separately for projects sharing one provider process", () =>
   Effect.gen(function* () {
     const state = yield* Ref.make(emptyState);
-    const observed: Array<import("@t3tools/contracts").PluginMcpContext> = [];
+    const observed: Array<import("@t3tools/contracts/plugins").PluginMcpContext> = [];
     const unavailable = yield* Ref.make(false);
     const enabled = yield* Ref.make(true);
     const pluginRegistryLayer = pluginTestHost([

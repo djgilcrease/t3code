@@ -1,4 +1,8 @@
-import { PluginManifest, PluginOperationError, type PluginSource } from "@t3tools/contracts";
+import {
+  PluginManifest,
+  PluginOperationError,
+  type PluginSource,
+} from "@t3tools/contracts/plugins";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

@@ -1,8 +1,9 @@
 import { T, useGT } from "gt-react";
 import { pluginSettingsPages } from "@t3tools/client-runtime/plugins";
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId } from "@t3tools/contracts";
-import { Atom, AsyncResult } from "effect/reactivity";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { BlocksIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { serverEnvironment } from "../../state/server";

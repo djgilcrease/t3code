@@ -1,4 +1,4 @@
-import { PluginSourceRead } from "@t3tools/contracts";
+import { PluginSourceRead } from "@t3tools/contracts/plugins";
 import * as ProcessRunner from "../processRunner.ts";
 // oxlint-disable effecttsgo/node-builtin-import -- Node IPC is the plugin process boundary.
 import * as NodeChildProcess from "node:child_process";
@@ -33,7 +33,7 @@ import {
   type PluginContributions,
   type PluginLaunch,
   type T3Plugin,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

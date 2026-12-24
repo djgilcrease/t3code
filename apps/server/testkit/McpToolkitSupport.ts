@@ -1,4 +1,5 @@
-import { type GitCommandError, type PluginLifecycleEvent } from "@t3tools/contracts";
+import { type GitCommandError } from "@t3tools/contracts/git";
+import { type PluginLifecycleEvent } from "@t3tools/contracts/plugins";
 import { WorktreeLifecycle } from "../src/vcs/WorktreeLifecycle.ts";
 import { layerPluginRuntime } from "../src/plugins/pluginTestHost.ts";
 import * as WorktreeRemovalService from "../src/workspace/WorktreeRemovalService.ts";

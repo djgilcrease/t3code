@@ -1,6 +1,8 @@
-import { PluginCatalog, PluginCommandInput, OrchestratorMcpFailure } from "@t3tools/contracts";
+import { PluginCatalog, PluginCommandInput } from "@t3tools/contracts/plugins";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Schema from "effect/Schema";
-import { Tool, Toolkit } from "effect/ai";
+import * as Tool from "effect/ai/Tool";
+import * as Toolkit from "effect/ai/Toolkit";
 import * as PluginRegistry from "../../../plugins/PluginRegistry.ts";
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";

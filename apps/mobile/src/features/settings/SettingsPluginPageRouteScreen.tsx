@@ -1,10 +1,10 @@
 import { useGT } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { pluginSettingsPages } from "@t3tools/client-runtime/plugins";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { serverEnvironment } from "../../state/server";
 import type { StaticScreenProps } from "@react-navigation/native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { PluginPanels } from "../plugins/PluginPanels";
 import { SettingsScreen } from "./components/SettingsScreen";

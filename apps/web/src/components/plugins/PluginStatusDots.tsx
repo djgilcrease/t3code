@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, PluginTone } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PluginTone } from "@t3tools/contracts/plugins";
 
 import { cn } from "../../lib/utils";
 import { pluginStatusByEnvironmentAtom } from "../../state/plugins";

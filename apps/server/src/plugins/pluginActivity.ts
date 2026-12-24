@@ -1,4 +1,5 @@
-import type { OrchestrationV2ThreadShell, PluginActivity } from "@t3tools/contracts";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { type PluginActivity } from "@t3tools/contracts/plugins";
 import * as DateTime from "effect/DateTime";
 
 type ActivityThread = Pick<

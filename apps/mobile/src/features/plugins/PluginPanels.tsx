@@ -9,13 +9,13 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { PluginManagement } from "./PluginManagement";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  PluginAction,
-  PluginCatalog,
-  PluginInput,
-  PluginViewDescriptor,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import {
+  type PluginAction,
+  type PluginCatalog,
+  type PluginInput,
+  type PluginViewDescriptor,
+} from "@t3tools/contracts/plugins";
 import {
   pluginFormDefaults,
   pluginFormInput,
@@ -27,7 +27,8 @@ import {
   type PluginForm,
 } from "@t3tools/client-runtime/plugins";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as Clipboard from "expo-clipboard";
 import { Image, Pressable, Linking, ScrollView, Switch, TextInput, View } from "react-native";
@@ -570,7 +571,7 @@ function PluginCollection({
   block,
   select,
 }: {
-  block: Extract<import("@t3tools/contracts").PluginBlock, { kind: "collection" }>;
+  block: Extract<import("@t3tools/contracts/plugins").PluginBlock, { kind: "collection" }>;
   select: (input: PluginInput) => void;
 }) {
   const gt = useGT();
@@ -603,7 +604,7 @@ function PluginGraph({
   block,
   ...props
 }: {
-  block: Extract<import("@t3tools/contracts").PluginBlock, { kind: "graph" }>;
+  block: Extract<import("@t3tools/contracts/plugins").PluginBlock, { kind: "graph" }>;
   environmentId: EnvironmentId;
   plugin: Entry;
   busy: boolean;
@@ -635,7 +636,10 @@ function PluginGraphRow({
   busy,
   run,
 }: {
-  node: Extract<import("@t3tools/contracts").PluginBlock, { kind: "graph" }>["nodes"][number];
+  node: Extract<
+    import("@t3tools/contracts/plugins").PluginBlock,
+    { kind: "graph" }
+  >["nodes"][number];
   row: ReturnType<typeof pluginGraphLayout>["rows"][number];
   width: number;
   environmentId: EnvironmentId;

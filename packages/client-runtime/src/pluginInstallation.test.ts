@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { EnvironmentId, PluginId, type PluginCatalog } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PluginId, type PluginCatalog } from "@t3tools/contracts/plugins";
 import { installPluginOnMachines } from "./pluginInstallation.ts";
 
 const a = EnvironmentId.make("a");

@@ -1,6 +1,7 @@
 import { T } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
-import { EnvironmentId, ThreadId, type PluginInput } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type PluginInput } from "@t3tools/contracts/plugins";
 import { pluginEnvironmentLaunchResult } from "@t3tools/client-runtime/plugins";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";

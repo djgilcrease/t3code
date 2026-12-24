@@ -1,7 +1,7 @@
 import { AppState, Platform } from "react-native";
 import { uuidv4 } from "../../lib/uuid";
 import * as Notifications from "expo-notifications";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { resolveClientNoticeRoute } from "@t3tools/client-runtime/notificationRouting";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { rootPathnameFromState } from "../../Stack";

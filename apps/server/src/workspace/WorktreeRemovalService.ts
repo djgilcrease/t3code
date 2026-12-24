@@ -1,9 +1,5 @@
-import {
-  CommandId,
-  GitCommandError,
-  type ThreadId,
-  type VcsRemoveWorktreeInput,
-} from "@t3tools/contracts";
+import { CommandId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { GitCommandError, type VcsRemoveWorktreeInput } from "@t3tools/contracts/git";
 import * as DateTime from "effect/DateTime";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

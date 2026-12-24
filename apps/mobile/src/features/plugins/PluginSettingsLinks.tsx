@@ -1,8 +1,9 @@
 import { useGT } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { pluginSettingsPages } from "@t3tools/client-runtime/plugins";
-import type { EnvironmentId } from "@t3tools/contracts";
-import { Atom, AsyncResult } from "effect/reactivity";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { openSettings } from "../settings/settings-navigation";
 import { useNavigation } from "@react-navigation/native";
 import { serverEnvironment } from "../../state/server";

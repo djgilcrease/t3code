@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import type { PluginLaunch } from "@t3tools/contracts";
+import { type PluginLaunch } from "@t3tools/contracts/plugins";
 
 export const PluginMessage = Schema.Struct({
   kind: Schema.Literals(["call", "reply", "host-call", "host-reply", "changed"]),

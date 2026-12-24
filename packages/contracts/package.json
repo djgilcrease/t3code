@@ -92,7 +92,8 @@
     "./workspaceFolders": "./src/workspaceFolders.ts",
     "./worktreeMcp": "./src/worktreeMcp.ts",
     "./worktreeSetup": "./src/worktreeSetup.ts",
-    "./wrapped": "./src/wrapped.ts"
+    "./wrapped": "./src/wrapped.ts",
+    "./plugins": "./src/plugins.ts"
   },
   "dependencies": {
     "@t3tools/plugin-sdk": "workspace:*",

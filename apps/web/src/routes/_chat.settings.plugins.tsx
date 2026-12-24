@@ -1,7 +1,7 @@
 import { T, useGT } from "gt-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { pluginDestinationLabel } from "@t3tools/client-runtime/plugins";
 import { usePluginInstallation } from "@t3tools/client-runtime/plugin-installation";
 import { PluginPanels } from "../components/plugins/PluginPanels";

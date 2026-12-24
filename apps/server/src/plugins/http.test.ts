@@ -1,8 +1,8 @@
 import { afterEach, expect, it } from "vite-plus/test";
-import { PluginError } from "@t3tools/contracts";
+import { PluginError } from "@t3tools/contracts/plugins";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { HttpRouter } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
 import { pluginTestHost } from "./pluginTestHost.ts";
 import * as PluginHttp from "./http.ts";
 
@@ -11,7 +11,7 @@ afterEach(async () => {
   for (const dispose of disposers.splice(0)) await dispose();
 });
 const fixture = (
-  handleHttp: NonNullable<import("@t3tools/contracts").PluginContributions["handleHttp"]>,
+  handleHttp: NonNullable<import("@t3tools/contracts/plugins").PluginContributions["handleHttp"]>,
 ) => {
   const server = HttpRouter.toWebHandler(
     PluginHttp.layer.pipe(

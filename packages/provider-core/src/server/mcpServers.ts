@@ -1,4 +1,4 @@
-import type { PluginMcpServers } from "@t3tools/contracts";
+import { type PluginMcpServers } from "@t3tools/contracts/plugins";
 
 export function sdkMcpServers(servers: PluginMcpServers = {}) {
   return Object.fromEntries(

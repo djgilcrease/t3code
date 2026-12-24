@@ -10,13 +10,12 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   type PluginCatalog,
   type PluginNoticeResult,
   type PluginStatusAction,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import { create } from "zustand";
 
 import { appAtomRegistry } from "../../rpc/atomRegistry";

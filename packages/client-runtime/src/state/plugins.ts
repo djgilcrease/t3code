@@ -1,12 +1,14 @@
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   type PluginCatalog,
   type PluginTone,
   type PluginView,
   type PluginCommandInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/plugins";
 import * as Option from "effect/Option";
-import { type Atom as AtomType, Atom, AsyncResult } from "effect/reactivity";
+import type * as AtomType from "effect/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { pluginThreadDetailsViews } from "../plugins.ts";
 

@@ -6,7 +6,7 @@ import { pluginCatalogsAtom, managedPluginEnvironmentsAtom } from "../../state/p
 import { environmentCatalog } from "../../connection/catalog";
 import { PluginPanels } from "../plugins/PluginPanels";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
-import type { PluginInput } from "@t3tools/contracts";
+import { type PluginInput } from "@t3tools/contracts/plugins";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { errorDisplayMessage, gitCommandErrorDetail } from "@t3tools/client-runtime/errors";
 import { Button } from "../../components/ui/Button";
