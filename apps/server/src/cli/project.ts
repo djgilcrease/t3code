@@ -513,7 +513,7 @@ const projectAddCommand = Command.make("add", {
               const name = (path.basename(resolved) || resolved).trim() || "folder";
               return {
                 path: resolved,
-                name: cutGraphemes(name, 128).trim(),
+                name: graphemePrefix(name, 128).trim(),
               };
             })
             .filter(
