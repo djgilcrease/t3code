@@ -1847,7 +1847,7 @@ importers:
     dependencies:
       '@effect/atom-react':
         specifier: 4.2.0
-        version: 4.2.0(effect@4.2.0(patch_hash=d4ec8893d28ee89bb884a206b9585a610945b518118e7d2bf764007994cbf0ea))(react@19.3.0)(scheduler@0.28.0)
+        version: 4.2.0(effect@4.2.2(patch_hash=e1da98d4a21fddb18e560660e7d9cfb450961e1d793f208221c610750111f453))(react@19.3.0)(scheduler@0.28.0)
       '@pierre/diffs':
         specifier: 1.7.0-beta.4
         version: 1.7.0-beta.4(patch_hash=dce6312bb5f59c8fab7ab754b65e206873158a9ff7c61066e853d0654c3ee080)(@shikijs/themes@4.6.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -2113,8 +2113,8 @@ importers:
   packages/plugin-sdk:
     dependencies:
       effect:
-        specifier: 4.2.0
-        version: 4.2.0(patch_hash=d4ec8893d28ee89bb884a206b9585a610945b518118e7d2bf764007994cbf0ea)
+        specifier: 4.2.2
+        version: 4.2.2(patch_hash=e1da98d4a21fddb18e560660e7d9cfb450961e1d793f208221c610750111f453)
     devDependencies:
       vite-plus:
         specifier: 1.9.0
