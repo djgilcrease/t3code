@@ -27,7 +27,7 @@ import {
   runMigrations,
 } from "./Migrations.ts";
 
-import notificationJournal from "./Migrations/185_NotificationJournal.ts";
+import notificationJournal from "./Migrations/189_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = BUILD_MIGRATION_HEAD + 1;
@@ -70,7 +70,7 @@ describe("runMigrations", () => {
 
   it.effect.each([
     81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
-    136, 137, 146, 150, 161, 162, 169, 173, 183,
+    136, 137, 146, 150, 161, 162, 169, 173, 183, 185,
   ])("upgrades the published notification journal at id %s without losing events", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -121,6 +121,13 @@ describe("runMigrations", () => {
           [],
         );
       }
+      if (id === 185) {
+        assert.strictEqual(
+          (yield* sql`SELECT name FROM sqlite_master WHERE name = 'idx_orch_events_stream_sequence'`)
+            .length,
+          1,
+        );
+      }
       const before = yield* history;
       yield* sql`PRAGMA query_only = ON`;
       yield* checkMigrations();
@@ -131,6 +138,16 @@ describe("runMigrations", () => {
         migrationManifest.filter(([migrationId]) => migrationId >= id),
       );
       assert.deepStrictEqual(yield* history, migrationManifest);
+      if (id === 185) {
+        assert.deepStrictEqual(
+          yield* sql`SELECT name FROM sqlite_master WHERE name = 'idx_orch_events_stream_sequence'`,
+          [],
+        );
+        const indexes = yield* sql<{
+          readonly sql: string;
+        }>`SELECT sql FROM sqlite_master WHERE name = 'idx_orch_events_command_id'`;
+        assert.include(indexes[0]?.sql, "WHERE command_id IS NOT NULL");
+      }
       if (displacedIndex !== null) {
         assert.deepStrictEqual(
           yield* sql`SELECT name FROM sqlite_master WHERE type = 'index' AND name = ${displacedIndex}`,
