@@ -27,7 +27,7 @@ import {
   runMigrations,
 } from "./Migrations.ts";
 
-import notificationJournal from "./Migrations/189_NotificationJournal.ts";
+import notificationJournal from "./Migrations/191_NotificationJournal.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = BUILD_MIGRATION_HEAD + 1;
@@ -70,7 +70,7 @@ describe("runMigrations", () => {
 
   it.effect.each([
     81, 82, 86, 90, 92, 96, 97, 99, 101, 103, 108, 111, 112, 120, 121, 122, 126, 127, 128, 134, 135,
-    136, 137, 146, 150, 161, 162, 169, 173, 183, 185,
+    136, 137, 146, 150, 161, 162, 169, 173, 183, 185, 189,
   ])("upgrades the published notification journal at id %s without losing events", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -128,6 +128,12 @@ describe("runMigrations", () => {
           1,
         );
       }
+      if (id === 189) {
+        const indexes = yield* sql<{
+          readonly sql: string;
+        }>`SELECT sql FROM sqlite_master WHERE name = 'orchestration_v2_projection_provider_threads_session_idx'`;
+        assert.notInclude(indexes[0]?.sql, "provider_session_id, provider_thread_id");
+      }
       const before = yield* history;
       yield* sql`PRAGMA query_only = ON`;
       yield* checkMigrations();
@@ -138,6 +144,12 @@ describe("runMigrations", () => {
         migrationManifest.filter(([migrationId]) => migrationId >= id),
       );
       assert.deepStrictEqual(yield* history, migrationManifest);
+      if (id === 189) {
+        const indexes = yield* sql<{
+          readonly sql: string;
+        }>`SELECT sql FROM sqlite_master WHERE name = 'orchestration_v2_projection_provider_threads_session_idx'`;
+        assert.include(indexes[0]?.sql, "provider_session_id, provider_thread_id");
+      }
       if (id === 185) {
         assert.deepStrictEqual(
           yield* sql`SELECT name FROM sqlite_master WHERE name = 'idx_orch_events_stream_sequence'`,

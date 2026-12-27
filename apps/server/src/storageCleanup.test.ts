@@ -1,4 +1,3 @@
-import { GitCommandError } from "@t3tools/contracts/git";
 import * as WorktreeRemovalService from "./workspace/WorktreeRemovalService.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { GitCommandError } from "@t3tools/contracts/git";
