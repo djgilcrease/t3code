@@ -591,7 +591,7 @@ const projectAddCommand = Command.make("add", {
             })
             .filter(
               (folder, index, all) =>
-                all.findIndex((other) => other.path === folder.path) === index,
+                all.findIndex((other) => path.relative(other.path, folder.path) === "") === index,
             );
           const projectId = ProjectId.make(yield* projectCommandUuid);
           const project = yield* dispatch({
