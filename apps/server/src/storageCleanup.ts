@@ -2889,7 +2889,10 @@ const make = Effect.gen(function* () {
             }).pipe(Effect.tapError(() => noteLeftover(adminDir, entry)));
             yield* deleted
               ? removeWorktree
-              : git.removeKeepingHead({ path: worktreePath, branch: thread.branch }, removeWorktree);
+              : git.removeKeepingHead(
+                  { path: worktreePath, branch: thread.branch },
+                  removeWorktree,
+                );
             yield* removal.afterRemove({ cwd: project.workspaceRoot, path: worktreePath });
             entries.push({ ...entry, outcome: "removed", reason: sentence(removalReason), bytes });
             yield* gitManager.invalidateStatus(project.workspaceRoot);

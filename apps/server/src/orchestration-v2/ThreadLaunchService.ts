@@ -360,7 +360,6 @@ export class ThreadLaunchService extends Context.Service<
   }
 >()("t3/orchestration-v2/ThreadLaunchService") {}
 
-const isGitCommandError = Schema.is(GitCommandError);
 const isThreadLaunchError = Schema.is(ThreadLaunchError);
 const isGitCommandError = Schema.is(GitCommandError);
 
