@@ -127,8 +127,16 @@ export function resolveEnvironmentProjectMatch(
   if (selectedProject === null) return projectsOnTarget[0] ?? null;
   const targetKeys = new Set(projectsOnTarget.map(derivePhysicalProjectKey));
   return (
-    findSameRepositoryFolderProject(selectedProject, resolveProjectGroup(selectedProject, allProjects, settings)?.members.filter((member) => targetKeys.has(member.physicalProjectKey)).map((member) => member.project) ?? []) ??
-    resolveProjectGroup(selectedProject, allProjects, settings)?.members.find((member) => targetKeys.has(member.physicalProjectKey))?.project ?? null
+    findSameRepositoryFolderProject(
+      selectedProject,
+      resolveProjectGroup(selectedProject, allProjects, settings)
+        ?.members.filter((member) => targetKeys.has(member.physicalProjectKey))
+        .map((member) => member.project) ?? [],
+    ) ??
+    resolveProjectGroup(selectedProject, allProjects, settings)?.members.find((member) =>
+      targetKeys.has(member.physicalProjectKey),
+    )?.project ??
+    null
   );
 }
 

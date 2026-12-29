@@ -141,7 +141,6 @@ describe("resolveEnvironmentProjectMatch", () => {
       resolveEnvironmentProjectMatch([root], at("mine", "mac", "/work/t3code", "/apps/web")),
     ).toBe(root);
   });
-});
 
   it("requires explicit identity for non-Git copies and respects separate mode", () => {
     const groupingIdentity = "39c61a1b-8a64-43a6-9da5-65c15da93d52";

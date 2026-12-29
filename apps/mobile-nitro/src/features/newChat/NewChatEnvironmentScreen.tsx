@@ -169,8 +169,15 @@ function EnvironmentPicker(props: { readonly draft: NewChatDraft }) {
   const select = (chosen: EnvironmentId) => {
     if (chosen !== environmentId) {
       const config = appAtomRegistry.get(serverEnvironment.configValueAtom(chosen));
-      const candidates = matchingProjects.filter((entry) => entry.environmentId === chosen && (!isScratchDraft || isScratchProject(entry, config?.scratchWorkspaceRoot)));
-      const match = project === null ? undefined : findSameRepositoryFolderProject(project, candidates) ?? candidates[0];
+      const candidates = matchingProjects.filter(
+        (entry) =>
+          entry.environmentId === chosen &&
+          (!isScratchDraft || isScratchProject(entry, config?.scratchWorkspaceRoot)),
+      );
+      const match =
+        project === null
+          ? undefined
+          : (findSameRepositoryFolderProject(project, candidates) ?? candidates[0]);
       if (project !== null && match === undefined) return;
       const base =
         match !== undefined && match.workspaceRoot !== "" && workspaceMode === "worktree"

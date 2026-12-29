@@ -50,7 +50,7 @@ describe("runMigrations", () => {
   it.effect("adds explicit grouping after upstream migrations", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 190 });
+      yield* runMigrations({ toMigrationInclusive: 191 });
       const before = yield* history;
       yield* sql`
         INSERT INTO projection_projects
@@ -58,8 +58,8 @@ describe("runMigrations", () => {
         VALUES ('sdk-project', 'SDK', 1, '/work/sdk', '[]', '2026-10-27', '2026-10-28', '2026-10-27', '2026-10-28')
       `;
 
-      assert.deepStrictEqual(yield* runMigrations(), [[191, "ProjectGroupingIdentity"]]);
-      assert.deepStrictEqual(yield* history, [...before, [191, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* runMigrations(), [[192, "ProjectGroupingIdentity"]]);
+      assert.deepStrictEqual(yield* history, [...before, [192, "ProjectGroupingIdentity"]]);
       assert.deepStrictEqual(
         yield* sql`SELECT project_id, title, has_custom_title, workspace_root, pinned_at, archived_at, grouping_identity FROM projection_projects`,
         [
@@ -91,7 +91,7 @@ describe("runMigrations", () => {
     Effect.forEach(
       [
         81, 95, 96, 97, 101, 106, 108, 111, 112, 119, 120, 121, 123, 126, 127, 129, 134, 135, 136,
-        137, 146, 150, 161, 162, 169, 173, 185, 189,
+        137, 146, 150, 161, 162, 169, 173, 185, 189, 191,
       ],
       (groupingId) =>
         Effect.gen(function* () {
@@ -370,7 +370,7 @@ describe("runMigrations", () => {
       yield* insert("quote", 0, `See \`${quote}\`.`, null);
       yield* insert("streaming", 1, code, stale);
 
-      yield* runMigrations({ toMigrationInclusive: 190 });
+      yield* runMigrations({ toMigrationInclusive: 191 });
 
       const rows = yield* sql`
         SELECT message_id, search_text, cjk_bigrams
