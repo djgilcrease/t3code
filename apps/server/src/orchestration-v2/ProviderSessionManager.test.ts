@@ -4674,6 +4674,59 @@ it.effect(
         WHERE provider_thread_id IN (${childObsolete.id}, ${unlinkedObsolete.id})`;
 
         const runtime = yield* manager.open({
+          threadId,
+          providerSessionId,
+          modelSelection,
+          runtimePolicy,
+        });
+        yield* runtime.resumeThread({ providerThread: parent });
+        yield* Deferred.await(settled);
+
+        assert.deepEqual(settleFailures, []);
+        assert.deepEqual(childReads, [
+          { threadId: childThreadId, providerThreadIds: [childTarget.id] },
+        ]);
+        assert.deepEqual(probedNativeIds, ["child-native-target"]);
+        const { subagents } = yield* store.getThreadRecords(threadId, ["subagents"]);
+        assert.deepEqual(
+          subagents.map(({ id, status }) => ({ id, status })),
+          [
+            { id: targetSubagent.id, status: "completed" },
+            { id: unlinkedSubagent.id, status: "running" },
+          ],
+        );
+      }).pipe(
+        Effect.withTracer(tracer),
+        Effect.provide(
+          Layer.mergeAll(
+            layerTest({
+              state,
+              projectionStoreLayer: layerRecordingProjectionStore,
+              runtime: {
+                subagentOutcome: ({ nativeThreadId, startedAt }) =>
+                  Effect.sync(() => {
+                    probedNativeIds.push(nativeThreadId);
+                    return { status: "completed", completedAt: startedAt, result: "Done" };
+                  }),
+              },
+            }),
+            layerTestDatabase,
+            Logger.layer(
+              [
+                Logger.make(({ message }) => {
+                  const [name] = Array.isArray(message) ? message : [message];
+                  if (name === "orchestration-v2.leftover-subagent-settle-failed") {
+                    settleFailures.push(message);
+                  }
+                }),
+              ],
+              { mergeWithExisting: false },
+            ),
+          ),
+        ),
+        Effect.scoped,
+      );
+    }),
 );
 
 it.effect("resolves plugin MCP policies separately for projects sharing one provider process", () =>
@@ -4735,56 +4788,6 @@ it.effect("resolves plugin MCP policies separately for projects sharing one prov
           modelSelection,
           runtimePolicy,
         });
-<<<<<<< HEAD
-        yield* runtime.resumeThread({ providerThread: parent });
-        yield* Deferred.await(settled);
-
-        assert.deepEqual(settleFailures, []);
-        assert.deepEqual(childReads, [
-          { threadId: childThreadId, providerThreadIds: [childTarget.id] },
-        ]);
-        assert.deepEqual(probedNativeIds, ["child-native-target"]);
-        const { subagents } = yield* store.getThreadRecords(threadId, ["subagents"]);
-        assert.deepEqual(
-          subagents.map(({ id, status }) => ({ id, status })),
-          [
-            { id: targetSubagent.id, status: "completed" },
-            { id: unlinkedSubagent.id, status: "running" },
-          ],
-        );
-      }).pipe(
-        Effect.withTracer(tracer),
-        Effect.provide(
-          Layer.mergeAll(
-            layerTest({
-              state,
-              projectionStoreLayer: layerRecordingProjectionStore,
-              runtime: {
-                subagentOutcome: ({ nativeThreadId, startedAt }) =>
-                  Effect.sync(() => {
-                    probedNativeIds.push(nativeThreadId);
-                    return { status: "completed", completedAt: startedAt, result: "Done" };
-                  }),
-              },
-            }),
-            layerTestDatabase,
-            Logger.layer(
-              [
-                Logger.make(({ message }) => {
-                  const [name] = Array.isArray(message) ? message : [message];
-                  if (name === "orchestration-v2.leftover-subagent-settle-failed") {
-                    settleFailures.push(message);
-                  }
-                }),
-              ],
-              { mergeWithExisting: false },
-            ),
-          ),
-        ),
-        Effect.scoped,
-      );
-    }),
-=======
       }
       assert.equal((yield* Ref.get(state)).openCount, 1);
       assert.deepEqual(
@@ -4855,5 +4858,4 @@ it.effect("resolves plugin MCP policies separately for projects sharing one prov
       ),
     );
   }).pipe(Effect.scoped),
->>>>>>> e37bdfe4a4 (fix(plugins): integrate current host services and preserve published journal upgrades)
 );
