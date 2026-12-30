@@ -74,6 +74,7 @@ const SETTINGS_ROW_TARGET: Readonly<
   SettingsOpenSourceLicense: "SettingsAbout",
   SettingsUsage: null,
   SettingsUsageAccount: null,
+  SettingsPluginPage: null,
 };
 
 /** The top-level Settings sidebar row that owns `routeName`, or `null` when none does. */
