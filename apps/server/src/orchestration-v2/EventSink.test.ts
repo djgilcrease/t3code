@@ -2546,6 +2546,14 @@ describe("EventSinkV2 commit ordering and interruption consistency", () => {
           [true],
         );
 
+        assert.deepEqual(
+          yield* sql`SELECT json_extract(payload_json, '$.kind') AS kind,
+            json_extract(payload_json, '$.sourceThreadId') AS source
+            FROM notification_journal WHERE json_extract(payload_json, '$.sourceThreadId') = ${threadId}
+            ORDER BY sequence DESC LIMIT 1`,
+          [{ kind: "activity", source: threadId }],
+        );
+
         // A repeated command returns the first result and stores nothing.
         const dup = yield* sink.commitCommand({
           commandId,

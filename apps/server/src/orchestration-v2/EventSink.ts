@@ -1043,6 +1043,11 @@ const layerBase: Layer.Layer<
         events.length === 0 ||
         events.some(
           (event) =>
+            // Alert transitions need the shell before and after the transaction's projection writes.
+            (shouldRefreshNotificationPresentation(event) &&
+              event.type !== "provider-thread.updated" &&
+              event.type !== "run.created") ||
+            event.type === "thread.guest-share-updated" ||
             ProjectionStore.projectionReadsStoredRow(event) ||
             (!normalized && normalizationReadsStoredRow(event, input.keepStoredContextUsage)),
         )
@@ -1088,6 +1093,33 @@ const layerBase: Layer.Layer<
       const providerBatch = yield* ProjectionStore.ProviderBatchProjectionState;
       if (providerBatch === undefined) statements.push(yield* ProjectionStore.finishProgress(sql));
       statements.push(...(yield* effectOutbox.prepareEnqueue(input.effects ?? [])));
+      // These events only refresh activity; journal them in the same worker round trip.
+      const activityEvents = new Map(
+        events
+          .filter(
+            (event) => event.type === "provider-thread.updated" || event.type === "run.created",
+          )
+          .map((event) => [event.threadId, event] as const),
+      );
+      for (const [threadId, event] of activityEvents) {
+        statements.push(sql`
+          INSERT OR IGNORE INTO notification_journal (event_id, payload_json)
+          SELECT 'committed:' || e.sequence || ':activity', json_patch(json_object(
+            'id', 'committed:' || e.sequence || ':activity', 'sequence', 0, 'kind', 'activity',
+            'threadId', COALESCE(json_extract(t.payload_json, '$.delegatedFrom.threadId'),
+              CASE WHEN json_extract(t.payload_json, '$.lineage.relationshipToParent') = 'subagent'
+                OR json_extract(t.payload_json, '$.lineage.sideChat') = 1
+                THEN json_extract(t.payload_json, '$.lineage.parentThreadId') END, t.thread_id),
+            'sourceThreadId', t.thread_id, 'projectId', t.project_id,
+            'provider', t.provider_instance_id, 'title', substr(t.title, 1, 200),
+            'occurredAt', ${DateTime.formatIso(event.occurredAt)}
+          ), CASE WHEN json_extract(t.payload_json, '$.delegatedFrom.environmentId') IS NULL THEN '{}'
+            ELSE json_object('targetEnvironmentId', json_extract(t.payload_json, '$.delegatedFrom.environmentId')) END)
+          FROM orchestration_v2_projection_threads t JOIN orchestration_events e ON e.event_id = ${event.id}
+          WHERE t.thread_id = ${threadId} AND t.deleted_at IS NULL
+        `);
+      }
+
       return {
         statements,
         stored: (results: ReadonlyArray<ReadonlyArray<unknown>>) => {
