@@ -168,7 +168,7 @@ function DialogPopup({
   showCloseButton?: boolean;
   closeButtonSize?: ButtonSize;
   bottomStickOnMobile?: boolean;
-  variant?: "default" | "media";
+  variant?: "default" | "media" | "wide";
   mediaControlsPlacement?: "inside" | "outside";
 }) {
   const gt = useGT();
@@ -192,7 +192,9 @@ function DialogPopup({
         className={cn(
           variant === "media" ? DIALOG_MEDIA_POPUP_CLASS : DIALOG_POPUP_CLASS,
           "row-start-2 text-popover-foreground",
-          variant === "default" && "max-h-full max-w-lg",
+          variant !== "media" && "max-h-full",
+          variant === "default" && "max-w-lg",
+          variant === "wide" && "max-w-5xl",
           bottomStickOnMobile && DIALOG_MOBILE_SHEET_CLASS,
           className,
         )}
@@ -219,7 +221,7 @@ function DialogPopup({
   const nativeTitlebarHeight = useNativeTitlebarHeight();
   return (
     <DialogPortal>
-      <DialogBackdrop variant={variant} />
+      <DialogBackdrop variant={variant === "media" ? "media" : "default"} />
       <DialogViewport
         className={cn(
           bottomStickOnMobile && "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12",
