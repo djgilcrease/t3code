@@ -1,3 +1,4 @@
+import { useMobileProjectGroupingSettings } from "../../state/project-grouping";
 import { ActiveNewTaskContext, ActiveNewTaskEnvironmentContext } from "../../state/active-new-task";
 import { orderPinnedEnvironmentsFirst } from "@t3tools/client-runtime/state/presentation";
 import { pastedSecretReferenceFiles } from "@t3tools/client-runtime/secret-request";
@@ -247,6 +248,7 @@ export function NewTaskFlowProvider(
   }>,
 ) {
   const projects = useProjects();
+  const groupingSettings = useMobileProjectGroupingSettings();
   const messages = useMessages();
   const { savedConnectionsById } = useSavedRemoteConnections();
 
