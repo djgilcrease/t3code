@@ -1,4 +1,3 @@
-import { turnItemUpdateCanEndBackgroundWork } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { makeForegroundWorkTracker } from "../orchestration-v2/foregroundWork.ts";
 import type { AgentAwarenessThread } from "../orchestration-v2/ProjectionStore.ts";
 import { ThreadId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
